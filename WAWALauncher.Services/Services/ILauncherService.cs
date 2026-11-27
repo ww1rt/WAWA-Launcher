@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace WAWALauncher.Services
+namespace WAWALauncher.Services.Services
 {
     public interface ILauncherService
     {

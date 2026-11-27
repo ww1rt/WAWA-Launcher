@@ -4,6 +4,9 @@ using System.Text;
 
 namespace WAWALauncher.Services.Models
 {
+    /// <summary>
+    /// Represents the model of informtion about assembly 
+    /// </summary>
     public class AssemblyModel
     {
         /// <summary>
@@ -45,20 +48,33 @@ namespace WAWALauncher.Services.Models
         /// Gets or sets the base game version
         /// </summary>
         public string ProfileId { get; set; }
-    }
 
-    /*
-     
+        public override bool Equals(object? obj)
         {
-            "Name": null,
-            "CoreVersion": null,
-            "CoreURL": null,
-            "ModpackVersion": null,
-            "ModpackURL": null,
-            "ResourcesVersion": null,
-            "ResourcesURL": null,
-            "ProfileId": null
+            return obj is AssemblyModel model &&
+                   Name == model.Name &&
+                   CoreVersion == model.CoreVersion &&
+                   CoreURL == model.CoreURL &&
+                   ModpackVersion == model.ModpackVersion &&
+                   ModpackURL == model.ModpackURL &&
+                   ResourcesVersion == model.ResourcesVersion &&
+                   ResourcesURL == model.ResourcesURL &&
+                   ProfileId == model.ProfileId;
         }
 
-     */
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Name, CoreVersion, CoreURL, ModpackVersion, ModpackURL, ResourcesVersion, ResourcesURL, ProfileId);
+        }
+
+        public static bool operator ==(AssemblyModel? left, AssemblyModel? right)
+        {
+            return EqualityComparer<AssemblyModel>.Default.Equals(left, right);
+        }
+
+        public static bool operator !=(AssemblyModel? left, AssemblyModel? right)
+        {
+            return !(left == right);
+        }
+    }
 }

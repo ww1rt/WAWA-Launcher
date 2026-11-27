@@ -5,6 +5,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using WAWALauncher.Services;
+using WAWALauncher.Services.Services;
 
 namespace WAWALauncher.ViewModels
 {
@@ -12,6 +13,8 @@ namespace WAWALauncher.ViewModels
     {
         private readonly ILauncherService _launcherService;
         private readonly IAssetsManagerService _assetsManagerService;
+
+        private AssetsManagerResult downloadIsNeeded;
 
         [ObservableProperty]
         private bool _isLaunching;
@@ -62,7 +65,7 @@ namespace WAWALauncher.ViewModels
         }
 
         // Метод для CanExecute
-        private bool CanLaunch() => !IsLaunching;
+        private bool CanLaunch() => !IsLaunching && downloadIsNeeded == AssetsManagerResult.VersionsEqual;
 
         [RelayCommand(CanExecute = nameof(CanDownload))]
         private async Task DownloadAsync(CancellationToken ct) 
@@ -76,7 +79,7 @@ namespace WAWALauncher.ViewModels
             try
             {
                 IsDownloading = true;
-                await _assetsManagerService.GetVersionsInformation(ct);
+                downloadIsNeeded = await _assetsManagerService.GetVersionsInformation(progress, ct);
                 StatusText = "Версии получены";
                 DownloadProgress = 100;
             }
@@ -99,8 +102,23 @@ namespace WAWALauncher.ViewModels
                 DownloadProgress = 0;
             }
 
+            if (downloadIsNeeded == AssetsManagerResult.NewVersionAvailable)
+            {
+                DownloadProgress = 0;
+                StatusText += $"\nВышла новая версия сборки.\nСкачиваю...";
+                await _assetsManagerService.DownloadAssets(progress, ct);
+            } else if (downloadIsNeeded == AssetsManagerResult.InstallationNotFound)
+            {
+                DownloadProgress = 0;
+                StatusText += $"\nИгра не установлена.\nСкачиваю...";
+                await _assetsManagerService.DownloadAssets(progress, ct);
+            }
+            else
+            {
+                StatusText += $"\nИгра готова к запуску.";
+            }
         }
 
-        private bool CanDownload => !IsDownloading;
+        private bool CanDownload() => !IsDownloading;
     }
 }
