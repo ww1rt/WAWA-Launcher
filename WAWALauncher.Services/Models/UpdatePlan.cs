@@ -10,7 +10,6 @@ namespace WAWALauncher.Services.Models
 
         public UpdatePlanType PlanType => _planUnits.Any() && _planUnits.All(u => u.UpdateRequired) ? UpdatePlanType.Full :
                                           _planUnits.Any() && _planUnits.All(u => !u.UpdateRequired) ? UpdatePlanType.Deactivated : UpdatePlanType.Partial;
-        //public UpdatePlanType PlanType { get; private set; } = UpdatePlanType.Full;
 
         public IReadOnlyList<UpdatePlanUnit> Units => _planUnits;
 

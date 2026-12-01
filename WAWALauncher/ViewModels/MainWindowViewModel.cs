@@ -2,6 +2,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
+using System.Data;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using WAWALauncher.Services;
@@ -15,7 +17,7 @@ namespace WAWALauncher.ViewModels
         private readonly ILauncherService _launcherService;
         private readonly IAssetsManagerService _assetsManagerService;
 
-        private AssetsState downloadIsNeeded;
+        private UpdatePlan _updatePlan;
 
         [ObservableProperty]
         private bool _isLaunching;
@@ -66,7 +68,7 @@ namespace WAWALauncher.ViewModels
         }
 
         // Метод для CanExecute
-        private bool CanLaunch() => !IsLaunching && downloadIsNeeded == AssetsState.VersionsEqual;
+        private bool CanLaunch() => !IsLaunching;
 
         [RelayCommand(CanExecute = nameof(CanDownload))]
         private async Task DownloadAsync(CancellationToken ct) 
@@ -80,8 +82,8 @@ namespace WAWALauncher.ViewModels
             try
             {
                 IsDownloading = true;
-                downloadIsNeeded = await _assetsManagerService.GetVersionsInformation(progress, ct);
-                //StatusText = "Версии получены";
+                _updatePlan = await _assetsManagerService.BuildUpdatePlan(progress, ct);
+                StatusText = EvaluateStatusText(_updatePlan);
                 DownloadProgress = 100;
             }
             catch (InvalidOperationException ex) 
@@ -103,21 +105,25 @@ namespace WAWALauncher.ViewModels
                 DownloadProgress = 0;
             }
 
-            if (downloadIsNeeded == AssetsState.NewVersionAvailable)
+            if (_updatePlan.PlanType != UpdatePlanType.Deactivated)
             {
                 DownloadProgress = 0;
                 //StatusText += $"\nВышла новая версия сборки.\nСкачиваю...";
-                await _assetsManagerService.DownloadAssets(progress, ct);
-            } else if (downloadIsNeeded == AssetsState.InstallationNotFound)
-            {
-                DownloadProgress = 0;
-                StatusText += $"\nИгра не установлена.\nСкачиваю...";
+                //TODO: Download just described in plan units.
                 await _assetsManagerService.DownloadAssets(progress, ct);
             }
             else
             {
                 StatusText += $"\nИгра готова к запуску.";
             }
+        }
+
+        private string EvaluateStatusText(UpdatePlan updatePlan)
+        {
+            if (updatePlan.PlanType == UpdatePlanType.Full) return $"Необходима полная загрузка.";
+            if (updatePlan.PlanType == UpdatePlanType.Partial) return $"Необходимо частичное обновление.\nСкачиваемые компоненты: {string.Join("\n    ", updatePlan.Units.Select(u => u.AssetType.ToString()))}";
+            if (updatePlan.PlanType == UpdatePlanType.Deactivated) return $"Обновления не требуются.";
+            throw new ArgumentException("Incorrect state of update plan.");
         }
 
         private bool CanDownload() => !IsDownloading;

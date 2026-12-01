@@ -30,7 +30,7 @@ namespace WAWALauncher.Services.Services
             return downloadConfig;
         }
 
-        public async Task<UpdatePlan> GetVersionsInformation(IProgress<AssetManagerStatus> progress, CancellationToken ct)
+        public async Task<UpdatePlan> BuildUpdatePlan(IProgress<AssetManagerStatus> progress, CancellationToken ct)
         {
             
             var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);

@@ -20,7 +20,6 @@ namespace WAWALauncher.Extensions
             services.AddTransient<ILauncherService, LauncherService>();
             services.AddTransient<IAssetsManagerService, AssetsManagerService>();
             services.AddTransient<IJsonFileService, JsonFileService>();
-            services.AddSingleton<IInterServiceDataVault, InterServiceDataVault>();
         }
     }
 }
