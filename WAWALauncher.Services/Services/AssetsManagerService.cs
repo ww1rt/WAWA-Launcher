@@ -10,11 +10,9 @@ namespace WAWALauncher.Services.Services
     public class AssetsManagerService : IAssetsManagerService
     {
         private readonly IJsonFileService _jsonFileService;
-        private readonly InterServiceDataVault _dataVault;
-        public AssetsManagerService(IJsonFileService jsonFileService, InterServiceDataVault dataVault)
+        public AssetsManagerService(IJsonFileService jsonFileService)
         {
             _jsonFileService = jsonFileService;
-            _dataVault = dataVault;
         }
 
         private DownloadConfiguration CreateConfiguration(int chunkCount = 8, int maxTryAgainOnFailure = 3)
