@@ -6,8 +6,8 @@ namespace WAWALauncher.Services.Models
 {
     public enum UpdatePlanType
     {
-        Fresh = 0,
-        Update = 1,
+        Full = 0,
+        Partial = 1,
         Deactivated = 2,
     }
 }

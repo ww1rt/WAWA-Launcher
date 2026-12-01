@@ -8,7 +8,9 @@ namespace WAWALauncher.Services.Models
     {
         private readonly List<UpdatePlanUnit> _planUnits = new();
 
-        public UpdatePlanType PlanType { get; private set; } = UpdatePlanType.Fresh;
+        public UpdatePlanType PlanType => _planUnits.Any() && _planUnits.All(u => u.UpdateRequired) ? UpdatePlanType.Full :
+                                          _planUnits.Any() && _planUnits.All(u => !u.UpdateRequired) ? UpdatePlanType.Deactivated : UpdatePlanType.Partial;
+        //public UpdatePlanType PlanType { get; private set; } = UpdatePlanType.Full;
 
         public IReadOnlyList<UpdatePlanUnit> Units => _planUnits;
 
@@ -35,8 +37,6 @@ namespace WAWALauncher.Services.Models
                    AssetType.Resources, 
                    true, assembly.ResourcesVersion, 
                    assembly.ResourcesURL));
-
-            PlanType = UpdatePlanType.Fresh;
         }
 
         public void ChangeUnit (AssetType unitType, bool isRequired)
@@ -50,8 +50,6 @@ namespace WAWALauncher.Services.Models
 
             _planUnits[index] = _planUnits[index]
                 .AsRequired(isRequired);
-
-            PlanType = UpdatePlanType.Update;
         }
 
         public void DeactivatePlan()
@@ -60,8 +58,6 @@ namespace WAWALauncher.Services.Models
             {
                 _planUnits[i] = _planUnits[i].AsRequired(false);
             }
-
-            PlanType = UpdatePlanType.Deactivated;
         }
     }
 }
