@@ -41,6 +41,10 @@ namespace WAWALauncher.Services.Models
 
         public void ChangeUnit (AssetType unitType, bool isRequired)
         {
+            if (PlanType == UpdatePlanType.Deactivated)
+            {
+                throw new InvalidOperationException("Plan deactivated. Changes are restricted.");
+            }
             var index = _planUnits.FindIndex(unit => unit.AssetType == unitType);
             if (index == -1) return;
 
