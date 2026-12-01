@@ -5,6 +5,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using WAWALauncher.Services;
+using WAWALauncher.Services.Models;
 using WAWALauncher.Services.Services;
 
 namespace WAWALauncher.ViewModels
@@ -14,7 +15,7 @@ namespace WAWALauncher.ViewModels
         private readonly ILauncherService _launcherService;
         private readonly IAssetsManagerService _assetsManagerService;
 
-        private AssetsManagerResult downloadIsNeeded;
+        private AssetsState downloadIsNeeded;
 
         [ObservableProperty]
         private bool _isLaunching;
@@ -65,22 +66,22 @@ namespace WAWALauncher.ViewModels
         }
 
         // Метод для CanExecute
-        private bool CanLaunch() => !IsLaunching && downloadIsNeeded == AssetsManagerResult.VersionsEqual;
+        private bool CanLaunch() => !IsLaunching && downloadIsNeeded == AssetsState.VersionsEqual;
 
         [RelayCommand(CanExecute = nameof(CanDownload))]
         private async Task DownloadAsync(CancellationToken ct) 
         {
-            var progress = new Progress<double>(p =>
+            IProgress<AssetManagerStatus> progress = new Progress<AssetManagerStatus>(p =>
             {
-                DownloadProgress = p;
-                StatusText = "Проверка обновлений...";
+                DownloadProgress = p.Percent;
+                StatusText = $"{p.Stage.ToString()}"; 
             });
 
             try
             {
                 IsDownloading = true;
                 downloadIsNeeded = await _assetsManagerService.GetVersionsInformation(progress, ct);
-                StatusText = "Версии получены";
+                //StatusText = "Версии получены";
                 DownloadProgress = 100;
             }
             catch (InvalidOperationException ex) 
@@ -102,12 +103,12 @@ namespace WAWALauncher.ViewModels
                 DownloadProgress = 0;
             }
 
-            if (downloadIsNeeded == AssetsManagerResult.NewVersionAvailable)
+            if (downloadIsNeeded == AssetsState.NewVersionAvailable)
             {
                 DownloadProgress = 0;
-                StatusText += $"\nВышла новая версия сборки.\nСкачиваю...";
+                //StatusText += $"\nВышла новая версия сборки.\nСкачиваю...";
                 await _assetsManagerService.DownloadAssets(progress, ct);
-            } else if (downloadIsNeeded == AssetsManagerResult.InstallationNotFound)
+            } else if (downloadIsNeeded == AssetsState.InstallationNotFound)
             {
                 DownloadProgress = 0;
                 StatusText += $"\nИгра не установлена.\nСкачиваю...";

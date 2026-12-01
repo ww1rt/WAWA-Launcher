@@ -1,0 +1,56 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace WAWALauncher.Services.Models
+{
+    public class UpdatePlan
+    {
+        private readonly List<UpdatePlanUnit> _planUnits = new();
+
+        public IReadOnlyList<UpdatePlanUnit> Units => _planUnits;
+
+        public bool IsReadyForProcess => _planUnits.Any(unit => unit.UpdateRequired);
+
+        public UpdatePlan (AssemblyModel assembly)
+        {
+            _planUnits.Add(
+                new UpdatePlanUnit(
+                    AssetType.Core, 
+                    true, 
+                    assembly.CoreVersion, 
+                    assembly.CoreURL));
+
+            _planUnits.Add(
+               new UpdatePlanUnit(
+                   AssetType.Mods, 
+                   true, 
+                   assembly.ModpackVersion, 
+                   assembly.ModpackURL));
+
+            _planUnits.Add(
+               new UpdatePlanUnit(
+                   AssetType.Resources, 
+                   true, assembly.ResourcesVersion, 
+                   assembly.ResourcesURL));
+
+        }
+
+        public void ChangeUnit (AssetType unitType, bool isRequired)
+        {
+            var index = _planUnits.FindIndex(unit => unit.Type == unitType);
+            if (index == -1) return;
+
+            _planUnits[index] = _planUnits[index]
+                .AsRequired(isRequired);
+        }
+
+        public void DeactivatePlan()
+        {
+            for (int i = 0; i < _planUnits.Count; i++)
+            {
+                _planUnits[i] = _planUnits[i].AsRequired(false);
+            }
+        }
+    }
+}
