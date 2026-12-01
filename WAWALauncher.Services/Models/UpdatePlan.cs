@@ -8,6 +8,8 @@ namespace WAWALauncher.Services.Models
     {
         private readonly List<UpdatePlanUnit> _planUnits = new();
 
+        public UpdatePlanType PlanType { get; private set; } = UpdatePlanType.Fresh;
+
         public IReadOnlyList<UpdatePlanUnit> Units => _planUnits;
 
         public bool IsReadyForProcess => _planUnits.Any(unit => unit.UpdateRequired);
@@ -34,15 +36,18 @@ namespace WAWALauncher.Services.Models
                    true, assembly.ResourcesVersion, 
                    assembly.ResourcesURL));
 
+            PlanType = UpdatePlanType.Fresh;
         }
 
         public void ChangeUnit (AssetType unitType, bool isRequired)
         {
-            var index = _planUnits.FindIndex(unit => unit.Type == unitType);
+            var index = _planUnits.FindIndex(unit => unit.AssetType == unitType);
             if (index == -1) return;
 
             _planUnits[index] = _planUnits[index]
                 .AsRequired(isRequired);
+
+            PlanType = UpdatePlanType.Update;
         }
 
         public void DeactivatePlan()
@@ -51,6 +56,8 @@ namespace WAWALauncher.Services.Models
             {
                 _planUnits[i] = _planUnits[i].AsRequired(false);
             }
+
+            PlanType = UpdatePlanType.Deactivated;
         }
     }
 }

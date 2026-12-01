@@ -6,7 +6,7 @@ namespace WAWALauncher.Services.Models
 {
     public class UpdatePlanUnit
     {
-        public AssetType Type { get; }
+        public AssetType AssetType { get; }
         public bool CleanupBeforeUpdate { get; }
         public bool UpdateRequired { get; } = true;
         public string ArchiveFileName { get;}
@@ -19,7 +19,7 @@ namespace WAWALauncher.Services.Models
             string archiveFileName,
             string url)
         {
-            Type = type;
+            AssetType = type;
             CleanupBeforeUpdate = cleanupBeforeUpdate;
             UpdateRequired = updateRequired;
             ArchiveFileName = archiveFileName;
@@ -35,12 +35,12 @@ namespace WAWALauncher.Services.Models
 
         public UpdatePlanUnit AsRequired(bool isRequired = true)
         {
-            return new UpdatePlanUnit(Type, CleanupBeforeUpdate, isRequired, ArchiveFileName, URL);
+            return new UpdatePlanUnit(AssetType, CleanupBeforeUpdate, isRequired, ArchiveFileName, URL);
         }
 
         public UpdatePlanUnit WithCleanup(bool isNeeded = true)
         {
-            return new UpdatePlanUnit(Type, isNeeded, UpdateRequired, ArchiveFileName, URL);
+            return new UpdatePlanUnit(AssetType, isNeeded, UpdateRequired, ArchiveFileName, URL);
         }
     } 
 }

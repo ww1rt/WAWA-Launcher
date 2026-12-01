@@ -32,7 +32,7 @@ namespace WAWALauncher.Services.Services
             return downloadConfig;
         }
 
-        public async Task<AssetsState> GetVersionsInformation(IProgress<AssetManagerStatus> progress, CancellationToken ct)
+        public async Task<UpdatePlan> GetVersionsInformation(IProgress<AssetManagerStatus> progress, CancellationToken ct)
         {
             
             var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
@@ -55,7 +55,7 @@ namespace WAWALauncher.Services.Services
 
         }
 
-        private async Task<AssetsState> CreateUpdatePlan(AssemblyModel assembly)
+        private async Task<UpdatePlan> CreateUpdatePlan(AssemblyModel assembly)
         {
             var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
 
@@ -63,7 +63,7 @@ namespace WAWALauncher.Services.Services
 
             if (!File.Exists(downloadedAssemblyVersionsFilename))
             {
-                return AssetsState.InstallationNotFound;
+                return plan;
             }
             else 
             {
@@ -72,7 +72,8 @@ namespace WAWALauncher.Services.Services
                 if (downloadedAssembly == assembly)
                 {
                     plan.DeactivatePlan();
-                    return AssetsState.VersionsEqual;
+                    return plan;
+                    
                 }
                 else
                 {
@@ -85,7 +86,7 @@ namespace WAWALauncher.Services.Services
                     if (assembly.ResourcesVersion == downloadedAssembly.ResourcesVersion)
                         plan.ChangeUnit(AssetType.Resources, false);
 
-                    return AssetsState.NewVersionAvailable;
+                    return plan;
                 }
             }            
         }
