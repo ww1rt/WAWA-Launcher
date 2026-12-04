@@ -4,15 +4,19 @@ using System.Collections.Generic;
 using System.Text;
 using WAWALauncher.Infrastructure;
 using WAWALauncher.Services.Models;
+using WAWALauncher.Services.Services.ExtractorService;
 
 namespace WAWALauncher.Services.Services
 {
     public class AssetsManagerService : IAssetsManagerService
     {
         private readonly IJsonFileService _jsonFileService;
-        public AssetsManagerService(IJsonFileService jsonFileService)
+        private readonly IExtractorService _extractorService;
+
+        public AssetsManagerService(IJsonFileService jsonFileService, IExtractorService extractorService)
         {
             _jsonFileService = jsonFileService;
+            _extractorService = extractorService;
         }
 
         private DownloadConfiguration CreateConfiguration(int chunkCount = 8, int maxTryAgainOnFailure = 3)
@@ -123,9 +127,9 @@ namespace WAWALauncher.Services.Services
 
         }
 
-        public async Task UnpackAssets(IProgress<double> progress, CancellationToken ct)
+        public async Task UnpackAssets(UpdatePlan updatePlan, IProgress<double> progress, CancellationToken ct)
         {
-            
+            await _extractorService.Extract(updatePlan);
         }
         private async Task Download(string url, string directory, string filename, DownloadConfiguration downloadConfig, IProgress<double> progress, CancellationToken ct)
         {
