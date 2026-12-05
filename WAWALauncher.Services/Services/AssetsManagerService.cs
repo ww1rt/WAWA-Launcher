@@ -88,7 +88,6 @@ namespace WAWALauncher.Services.Services
                 });
                 await Download(unit.URL, Path.Combine(CommonConstants.LauncherDownloadsPath, updatePlan.AssemblyName), unit.ArchiveFileName, CreateConfiguration(), innerProgress, ct);
             }
-
            
             progress.Report(new AssetManagerStatus(AssetManagerStage.DownloadingComplete, 0));
 
@@ -96,6 +95,9 @@ namespace WAWALauncher.Services.Services
 
             await _installationService.Install(updatePlan);
 
+            var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
+            await _jsonFileService.WriteAsync<AssemblyModel>(downloadedAssemblyVersionsFilename, assembly, ct);
+            
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
 
         }
