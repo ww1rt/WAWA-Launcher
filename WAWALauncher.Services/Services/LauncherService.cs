@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace WAWALauncher.Services
+namespace WAWALauncher.Services.Services
 {
     /// <summary>
     /// Запускает уже установленную сборку NeoForge под Windows без скачивания файлов.

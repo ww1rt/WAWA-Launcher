@@ -2,7 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using WAWALauncher.Infrastructure;
 using WAWALauncher.Services;
+using WAWALauncher.Services.Services;
+using WAWALauncher.Services.Services.ExtractorService;
 using WAWALauncher.ViewModels;
 
 namespace WAWALauncher.Extensions
@@ -17,6 +20,10 @@ namespace WAWALauncher.Extensions
         public static void AddServices(this IServiceCollection services)
         {
             services.AddTransient<ILauncherService, LauncherService>();
+            services.AddTransient<IAssetsManagerService, AssetsManagerService>();
+            services.AddTransient<IJsonFileService, JsonFileService>();
+            services.AddTransient<IExtractorService, ExtractorService>();
+            services.AddTransient<IInstallationStrategiesFactory, InstallationStrategiesFactory>();
         }
     }
 }
