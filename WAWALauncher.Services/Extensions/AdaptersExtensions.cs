@@ -5,9 +5,18 @@ using WAWALauncher.Services.Models;
 
 namespace WAWALauncher.Services.Extensions
 {
+    /// <summary>
+    /// Provides the internal adapter extensions.
+    /// </summary>
     internal static class AdaptersExtensions
     {
-        public static AssetManagerStage EvaluateStage(this UpdatePlanUnit? unit)
+        /// <summary>
+        /// Returns the asset manager stage of execution for the outer progress object evaluated on base of given update unit.
+        /// </summary>
+        /// <param name="unit">Update unit.</param>
+        /// <returns>Stage of manager.</returns>
+        /// <exception cref="NotImplementedException">Thrown when asset type is not described or unsupported.</exception>
+        public static AssetManagerStage EvaluateStage(this UpdatePlanUnitEntity? unit)
         {
             return unit.AssetType switch
             {

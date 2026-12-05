@@ -5,43 +5,67 @@ using WAWALauncher.Infrastructure;
 
 namespace WAWALauncher.Services.Models
 {
-    public class UpdatePlan
+    /// <summary>
+    /// Represents the entity of update plan which says to assets manager what should be updated and how.
+    /// </summary>
+    public class UpdatePlanEntity
     {
-        private readonly List<UpdatePlanUnit> _planUnits = new();
+        private readonly List<UpdatePlanUnitEntity> _planUnits = new();
+
+        /// <summary>
+        /// Name of game assembly.
+        /// </summary>
+        //TODO: extract it to the specialized type of the update plan based on basic entity definition.
         public string AssemblyName { get; }
+
+        /// <summary>
+        /// Evaluatable property which describes that update plan is full, partial or deactivated.
+        /// </summary>
         public UpdatePlanType PlanType => _planUnits.Any() && _planUnits.All(u => u.UpdateRequired) ? UpdatePlanType.Full :
                                           _planUnits.Any() && _planUnits.All(u => !u.UpdateRequired) ? UpdatePlanType.Deactivated : UpdatePlanType.Partial;
 
-        public IReadOnlyList<UpdatePlanUnit> Units => _planUnits;
+        /// <summary>
+        /// Public read-only property for getting the plan units.
+        /// </summary>
+        public IReadOnlyList<UpdatePlanUnitEntity> Units => _planUnits;
 
+        /// <summary>
+        /// Evaluatable property which describes that plan is ready to the next processing.
+        /// </summary>
         public bool IsReadyForProcess => _planUnits.Any(unit => unit.UpdateRequired);
 
-        public UpdatePlan (AssemblyModel assembly)
+        public UpdatePlanEntity (AssemblyModel assembly)
         {
             AssemblyName = assembly.Name;
 
             _planUnits.Add(
-                new UpdatePlanUnit(
+                new UpdatePlanUnitEntity(
                     AssetType.Core, 
                     true,
                     $"{assembly.CoreVersion}-{CommonConstants.CorePackFile}", 
                     assembly.CoreURL));
 
             _planUnits.Add(
-               new UpdatePlanUnit(
+               new UpdatePlanUnitEntity(
                    AssetType.Mods, 
                    true,
                    $"{assembly.ModpackVersion}-{CommonConstants.ModPackFile}", 
                    assembly.ModpackURL));
 
             _planUnits.Add(
-               new UpdatePlanUnit(
+               new UpdatePlanUnitEntity(
                    AssetType.Resources, 
                    true,
                    $"{assembly.ResourcesVersion}-{CommonConstants.ResourcesFile}", 
                    assembly.ResourcesURL));
         }
 
+        /// <summary>
+        /// Changes the given unit with the setting the parameters provided from call site.
+        /// </summary>
+        /// <param name="unitType">Which unit should be changed.</param>
+        /// <param name="isRequired">IsRequired parameter for unit. If true - sets unit as required. False otherwise.</param>
+        /// <exception cref="InvalidOperationException">Thrown when update plan was deactivated.</exception>
         public void ChangeUnit (AssetType unitType, bool isRequired)
         {
             if (PlanType == UpdatePlanType.Deactivated)
@@ -55,6 +79,9 @@ namespace WAWALauncher.Services.Models
                 .AsRequired(isRequired);
         }
 
+        /// <summary>
+        /// Deactivates the update plan and makes it invalid for processing.
+        /// </summary>
         public void DeactivatePlan()
         {
             for (int i = 0; i < _planUnits.Count; i++)
