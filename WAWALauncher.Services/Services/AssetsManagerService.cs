@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using WAWALauncher.Infrastructure;
+using WAWALauncher.Services.Extensions;
 using WAWALauncher.Services.Models;
 using WAWALauncher.Services.Services.ExtractorService;
 
@@ -47,8 +48,8 @@ namespace WAWALauncher.Services.Services
             {
                 progress.Report(new AssetManagerStatus(AssetManagerStage.CheckingForUpdates, percentValue));
             });
-
-            await Download(CommonConstants.AssemblyVersionsUrl, CommonConstants.LauncherSpecialFilesPath, CommonConstants.AssemblyVersionsFilename, CreateConfiguration(), innerProgress , ct);
+            await Download(CommonConstants.AssemblyVersionsUrl, CommonConstants.LauncherSpecialFilesPath, "assembly.json", CreateConfiguration(), innerProgress , ct);
+            //TODO: don't forget to remove that____________________________________________________________^^^^^^^^^^^^^______________________________________________
             var assembly = await _jsonFileService.ReadAsync<AssemblyModel>(Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.AssemblyVersionsFilename));
 
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
@@ -92,7 +93,7 @@ namespace WAWALauncher.Services.Services
                 }
             }            
         }
-        public async Task DownloadAssets(IProgress<AssetManagerStatus> progress, CancellationToken ct)
+        public async Task DownloadAssets(UpdatePlan updatePlan, IProgress<AssetManagerStatus> progress, CancellationToken ct)
         {
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
             var assembly = await _jsonFileService.ReadAsync<AssemblyModel>(
@@ -102,32 +103,31 @@ namespace WAWALauncher.Services.Services
             if (!Path.Exists(CommonConstants.LauncherDownloadsPath))
                 Directory.CreateDirectory(CommonConstants.LauncherDownloadsPath);
 
-            var coreProgress = new Progress<double>(p =>
+            foreach (var unit in updatePlan.Units)
             {
-                progress.Report(new AssetManagerStatus(AssetManagerStage.DownloadingCore, p));
+                var innerProgress = new Progress<double>(p =>
+                {
+                    progress.Report(new AssetManagerStatus(unit.EvaluateStage(), p));
+                });
+                await Download(unit.URL, Path.Combine(CommonConstants.LauncherDownloadsPath, updatePlan.AssemblyName), unit.ArchiveFileName, CreateConfiguration(), innerProgress, ct);
+            }
 
-            });
-            await Download(assembly.CoreURL, CommonConstants.LauncherDownloadsPath, null, CreateConfiguration(), coreProgress, ct);
-
-            var modsProgress = new Progress<double>(p =>
-            {
-                progress.Report(new AssetManagerStatus(AssetManagerStage.DownloadingMods, p));
-
-            });
-            await Download(assembly.ModpackURL, CommonConstants.LauncherDownloadsPath, null, CreateConfiguration(), modsProgress, ct);
-
-            var resourcesProgress = new Progress<double>(p =>
-            {
-                progress.Report(new AssetManagerStatus(AssetManagerStage.DownloadingResources, p));
-
-            });
-            await Download(assembly.ResourcesURL, CommonConstants.LauncherDownloadsPath, null, CreateConfiguration(), resourcesProgress, ct);
+            //var coreProgress = new Progress<double>(p =>
+            //{
+            //    progress.Report(new AssetManagerStatus(AssetManagerStage.DownloadingCore, p));
+            //
+            //});
+            //await Download(assembly.CoreURL, CommonConstants.LauncherDownloadsPath, null, CreateConfiguration(), coreProgress, ct);
 
             progress.Report(new AssetManagerStatus(AssetManagerStage.DownloadingComplete, 0));
 
+            progress.Report(new AssetManagerStatus(AssetManagerStage.ApplyingChanges, 0));
+
+            await _extractorService.Extract(updatePlan);
+
         }
 
-        public async Task UnpackAssets(UpdatePlan updatePlan, IProgress<double> progress, CancellationToken ct)
+        public async Task UnpackAssets(UpdatePlan updatePlan, IProgress<AssetManagerStatus> progress, CancellationToken ct)
         {
             await _extractorService.Extract(updatePlan);
         }

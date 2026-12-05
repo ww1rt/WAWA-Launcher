@@ -1,14 +1,34 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO.Compression;
 using System.Text;
 
 namespace WAWALauncher.Services.Services.ExtractorService.Strategies
 {
     internal class ResourcesInstallationStrategy : IInstallationStrategy
     {
-        public Task Execute()
+        private readonly string _destinationPath;
+        private readonly string _sourcePath;
+        private readonly bool _purgeDestinationFolder;
+        public ResourcesInstallationStrategy(string destinationPath, string sourcePath, bool purgeDestinationFolder)
         {
-            throw new NotImplementedException();
+            _destinationPath = destinationPath;
+            _sourcePath = sourcePath;
+            _purgeDestinationFolder = purgeDestinationFolder;
+        }
+        public async Task Execute()
+        {
+            try
+            {
+                if (!Path.Exists(_destinationPath))
+                    Directory.CreateDirectory(_destinationPath);
+
+                await ZipFile.ExtractToDirectoryAsync(_sourcePath, _destinationPath, true);
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
         }
     }
 }

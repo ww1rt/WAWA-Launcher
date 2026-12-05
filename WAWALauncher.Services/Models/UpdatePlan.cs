@@ -1,13 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using WAWALauncher.Infrastructure;
 
 namespace WAWALauncher.Services.Models
 {
     public class UpdatePlan
     {
         private readonly List<UpdatePlanUnit> _planUnits = new();
-
+        public string AssemblyName { get; }
         public UpdatePlanType PlanType => _planUnits.Any() && _planUnits.All(u => u.UpdateRequired) ? UpdatePlanType.Full :
                                           _planUnits.Any() && _planUnits.All(u => !u.UpdateRequired) ? UpdatePlanType.Deactivated : UpdatePlanType.Partial;
 
@@ -17,24 +18,27 @@ namespace WAWALauncher.Services.Models
 
         public UpdatePlan (AssemblyModel assembly)
         {
+            AssemblyName = assembly.Name;
+
             _planUnits.Add(
                 new UpdatePlanUnit(
                     AssetType.Core, 
-                    true, 
-                    assembly.CoreVersion, 
+                    true,
+                    $"{assembly.CoreVersion}-{CommonConstants.CorePackFile}", 
                     assembly.CoreURL));
 
             _planUnits.Add(
                new UpdatePlanUnit(
                    AssetType.Mods, 
-                   true, 
-                   assembly.ModpackVersion, 
+                   true,
+                   $"{assembly.ModpackVersion}-{CommonConstants.ModPackFile}", 
                    assembly.ModpackURL));
 
             _planUnits.Add(
                new UpdatePlanUnit(
                    AssetType.Resources, 
-                   true, assembly.ResourcesVersion, 
+                   true,
+                   $"{assembly.ResourcesVersion}-{CommonConstants.ResourcesFile}", 
                    assembly.ResourcesURL));
         }
 

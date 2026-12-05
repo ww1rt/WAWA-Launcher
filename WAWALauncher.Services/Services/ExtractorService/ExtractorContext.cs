@@ -14,6 +14,10 @@ namespace WAWALauncher.Services.Services.ExtractorService
         }
         public async Task Execute()
         {
+            if (_strategy == null)
+            {
+                throw new NullReferenceException("Strategy not set.");
+            }
             await _strategy.Execute();
         }
     }

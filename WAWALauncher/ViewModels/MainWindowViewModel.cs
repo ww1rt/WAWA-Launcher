@@ -110,7 +110,9 @@ namespace WAWALauncher.ViewModels
                 DownloadProgress = 0;
                 //StatusText += $"\nВышла новая версия сборки.\nСкачиваю...";
                 //TODO: Download just described in plan units.
-                await _assetsManagerService.DownloadAssets(progress, ct);
+                await _assetsManagerService.DownloadAssets(_updatePlan, progress, ct);
+
+                //await _assetsManagerService.UnpackAssets(_updatePlan, progress, ct);
             }
             else
             {
