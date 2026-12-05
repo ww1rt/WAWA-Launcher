@@ -17,7 +17,7 @@ namespace WAWALauncher.ViewModels
         private readonly ILauncherService _launcherService;
         private readonly IAssetsManagerService _assetsManagerService;
 
-        private UpdatePlan _updatePlan;
+        private UpdatePlanEntity _updatePlan;
 
         [ObservableProperty]
         private bool _isLaunching;
@@ -31,6 +31,10 @@ namespace WAWALauncher.ViewModels
         [ObservableProperty]
         private double _downloadProgress = 0;
 
+        public MainWindowViewModel()
+        {
+            
+        }
 
         public MainWindowViewModel(ILauncherService launcherService, IAssetsManagerService assetsManagerService)
         {
@@ -110,7 +114,7 @@ namespace WAWALauncher.ViewModels
                 DownloadProgress = 0;
                 //StatusText += $"\nВышла новая версия сборки.\nСкачиваю...";
                 //TODO: Download just described in plan units.
-                await _assetsManagerService.DownloadAssets(_updatePlan, progress, ct);
+                await _assetsManagerService.ExecuteUpdatePlan(_updatePlan, progress, ct);
 
                 //await _assetsManagerService.UnpackAssets(_updatePlan, progress, ct);
             }
@@ -120,7 +124,7 @@ namespace WAWALauncher.ViewModels
             }
         }
 
-        private string EvaluateStatusText(UpdatePlan updatePlan)
+        private string EvaluateStatusText(UpdatePlanEntity updatePlan)
         {
             if (updatePlan.PlanType == UpdatePlanType.Full) return $"Необходима полная загрузка.";
             if (updatePlan.PlanType == UpdatePlanType.Partial) return $"Необходимо частичное обновление.\nСкачиваемые компоненты: {string.Join("\n    ", updatePlan.Units.Select(u => u.AssetType.ToString()))}";

@@ -5,19 +5,21 @@ using WAWALauncher.Services.Models;
 
 namespace WAWALauncher.Services.Services.ExtractorService
 {
-    public class ExtractorService : IExtractorService
+    /// <inheritdoc/>
+    public class InstallationService : IInstallationService
     {
         private IInstallationStrategiesFactory _installationStrategiesFactory;
 
-        public ExtractorService(IInstallationStrategiesFactory installationStrategiesFactory)
+        public InstallationService(IInstallationStrategiesFactory installationStrategiesFactory)
         {
             _installationStrategiesFactory = installationStrategiesFactory;
         }
 
-        public async Task Extract(UpdatePlan updatePlan)
+        ///<inheritdoc/>
+        public async Task Install(UpdatePlanEntity updatePlan)
         {
             var strategies = _installationStrategiesFactory.CreateStrategy(updatePlan);
-            var context = new ExtractorContext();
+            var context = new InstallationContext();
             foreach (var strategy in strategies)
             {
                 context.SetStrategy(strategy);
