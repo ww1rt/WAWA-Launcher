@@ -54,8 +54,7 @@ namespace WAWALauncher.Services.Services
             {
                 progress.Report(new AssetManagerStatus(AssetManagerStage.CheckingForUpdates, percentValue));
             });
-            await Download(CommonConstants.AssemblyVersionsUrl, CommonConstants.LauncherSpecialFilesPath, "assembly.json", CreateConfiguration(), innerProgress , ct);
-            //TODO: don't forget to remove that____________________________________________________________^^^^^^^^^^^^^______________________________________________
+            await Download(CommonConstants.AssemblyVersionsUrl, CommonConstants.LauncherSpecialFilesPath, CommonConstants.AssemblyVersionsFilename, CreateConfiguration(), innerProgress , ct);
             var assembly = await _jsonFileService.ReadAsync<AssemblyModel>(Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.AssemblyVersionsFilename));
 
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
