@@ -16,7 +16,6 @@ namespace WAWALauncher.ViewModels
         private const int Capacity = 500;
 
         public ObservableCollection<string> Lines { get; } = new();
-
         private readonly ConcurrentQueue<string> _pending = new();
         private readonly InMemoryLogSink _sink;
         private int _scheduled;
