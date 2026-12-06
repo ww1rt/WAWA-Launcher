@@ -17,7 +17,12 @@ namespace WAWALauncher.ViewModels
         private readonly ILauncherService _launcherService;
         private readonly IAssetsManagerService _assetsManagerService;
 
+        private readonly LogsViewModel _logsPageViewModel;
+
         private UpdatePlanEntity _updatePlan;
+
+        [ObservableProperty]
+        private ObservableObject _currentView;
 
         [ObservableProperty]
         private bool _isLaunching;
@@ -31,15 +36,17 @@ namespace WAWALauncher.ViewModels
         [ObservableProperty]
         private double _downloadProgress = 0;
 
-        public MainWindowViewModel()
-        {
+        //public MainWindowViewModel()
+        //{
             
-        }
+        //}
 
-        public MainWindowViewModel(ILauncherService launcherService, IAssetsManagerService assetsManagerService)
+        public MainWindowViewModel(ILauncherService launcherService, IAssetsManagerService assetsManagerService, LogsViewModel logsPageViewModel)
         {
             _launcherService = launcherService;
             _assetsManagerService = assetsManagerService;
+            _logsPageViewModel = logsPageViewModel;
+            _currentView = _logsPageViewModel;
         }
 
         [RelayCommand(CanExecute = nameof(CanLaunch))]

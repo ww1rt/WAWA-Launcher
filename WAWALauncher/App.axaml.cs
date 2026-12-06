@@ -13,6 +13,7 @@ using Serilog;
 using WAWALauncher.Infrastructure;
 using System;
 using System.IO;
+using WAWALauncher.Infrastructure.Logging;
 
 namespace WAWALauncher
 {
@@ -25,9 +26,11 @@ namespace WAWALauncher
 
         public override void OnFrameworkInitializationCompleted()
         {
+            var inMemorySink = new InMemoryLogSink();
             Log.Logger = new LoggerConfiguration()
-                .WriteTo.Console()
                 .MinimumLevel.Debug()
+                .WriteTo.Sink(inMemorySink, Serilog.Events.LogEventLevel.Debug)
+                .WriteTo.Console()
                 .WriteTo.File(
                     Path.Combine(CommonConstants.LauncherSpecialFilesPath, $"log-{DateTime.UtcNow.ToString("yyMMdd-HHmmss")}.log"))
                 .CreateLogger();
@@ -36,6 +39,7 @@ namespace WAWALauncher
             Log.Information("Initialization of service collection");
             var collection = new ServiceCollection();
 
+            collection.AddSingleton(inMemorySink);
             collection.AddViewModels();
             collection.AddServices();
 
