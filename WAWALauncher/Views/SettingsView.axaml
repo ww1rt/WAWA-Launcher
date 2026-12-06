@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="450"
+             x:Class="WAWALauncher.Views.SettingsView">
+
+    <Grid Name="Main" ShowGridLines="True" Margin="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50" MaxHeight="50" />
+            <RowDefinition Height="*" MinHeight="200" />
+            <RowDefinition Height="25" MaxHeight="25" />
+        </Grid.RowDefinitions>
+
+        <Grid Name="SettingsContent" Grid.Row="1" ShowGridLines="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*" />
+                <ColumnDefinition Width="4*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="1" Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="  Settings"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Margin="0,0,0,8" />
+
+                <TextBlock Grid.Row="1"
+                           Text="Allocated RAM"
+                           Margin="0,0,0,4" />
+
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                    <Slider Grid.Column="0"
+                            Minimum="1"
+                            Maximum="16"
+                            Value="2"
+                            VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               Text="2 ГБ"
+                               FontSize="20"
+                               VerticalAlignment="Center"
+                               Margin="10,0,0,0" />
+                </Grid>
+
+                <CheckBox Grid.Row="3"
+                          Content="Disable the background video sound"
+                          VerticalAlignment="Top"
+                          Margin="0,0,0,4" />
+
+                <CheckBox Grid.Row="4"
+                          Content="Fullscreen"
+                          VerticalAlignment="Top" />
+
+                <Grid Grid.Row="6" ColumnDefinitions="Auto,Auto" Margin="0,0,0,4">
+                    <TextBlock Grid.Column="0"
+                               Text="Launcher Logs:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0" />
+                    <Button Grid.Column="1"
+                            Content="logs output"
+                            Padding="10,2" />
+                </Grid>
+
+                <TextBox Grid.Row="7"
+                         MinHeight="64"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalContentAlignment="Top"
+                         Margin="0,0,0,6" />
+
+                <Grid Grid.Row="8" RowDefinitions="Auto,Auto">
+                    <TextBlock Grid.Row="0" Text="Game folder:" />
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                        <ComboBox Grid.Column="0"
+                                  HorizontalAlignment="Stretch" />
+                        <Button Grid.Column="1"
+                                Content="Review"
+                                MinWidth="120"
+                                Padding="16,6" />
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

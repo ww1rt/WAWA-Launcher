@@ -31,6 +31,10 @@ namespace WAWALauncher.ViewModels
         [ObservableProperty]
         private double _downloadProgress = 0;
 
+        public MainWindowViewModel()
+        {
+            
+        }
 
         public MainWindowViewModel(ILauncherService launcherService, IAssetsManagerService assetsManagerService)
         {
