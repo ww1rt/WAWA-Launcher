@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Downloader" Version="7.0.1" />
+    <PackageReference Include="Serilog" Version="4.4.2" />
   </ItemGroup>
 
   <ItemGroup>
