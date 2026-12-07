@@ -1,5 +1,6 @@
 ﻿using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Serilog;
 using System;
 using System.Collections.Concurrent;
@@ -7,7 +8,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
 using System.Threading;
+using WAWALauncher.Infrastructure;
 using WAWALauncher.Infrastructure.Logging;
+using WAWALauncher.Services;
 
 namespace WAWALauncher.ViewModels
 {
@@ -64,6 +67,12 @@ namespace WAWALauncher.ViewModels
                 Lines.Add(line);
                 while (Lines.Count > Capacity) Lines.RemoveAt(0);
             }
+        }
+
+        [RelayCommand]
+        private void OpenLogsFolder()
+        {
+            Utilities.Open(CommonConstants.LauncherSpecialFilesPath);
         }
     }
 }

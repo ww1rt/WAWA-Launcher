@@ -72,6 +72,11 @@ namespace WAWALauncher.Services.Services
         /// <param name="ct">Cancellation token.</param>
         public async Task ExecuteUpdatePlan(UpdatePlanEntity updatePlan, IProgress<AssetManagerStatus> progress, CancellationToken ct)
         {
+            if(updatePlan.PlanType == UpdatePlanType.Deactivated)
+            {
+                Log.Information("Update plan was deactivated.");
+                return;
+            }
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
             var assembly = await _jsonFileService.ReadAsync<AssemblyModel>(
                 Path.Combine(CommonConstants.LauncherSpecialFilesPath, 
