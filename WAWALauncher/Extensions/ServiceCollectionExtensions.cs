@@ -15,6 +15,7 @@ namespace WAWALauncher.Extensions
         public static void AddViewModels (this IServiceCollection viewModels)
         {
             viewModels.AddTransient<MainWindowViewModel>();
+            viewModels.AddTransient<LogsViewModel>(); 
         }
 
         public static void AddServices(this IServiceCollection services)

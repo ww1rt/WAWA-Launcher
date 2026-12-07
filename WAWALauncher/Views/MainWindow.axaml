@@ -37,7 +37,7 @@
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1">
-			    <TextBlock Text="{Binding StatusText}"></TextBlock>	
+			    <ContentControl Content="{Binding CurrentView}"></ContentControl>
             </StackPanel>
         </Grid>
 

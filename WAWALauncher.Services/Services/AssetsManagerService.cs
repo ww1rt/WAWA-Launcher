@@ -1,4 +1,5 @@
 ﻿using Downloader;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -43,7 +44,7 @@ namespace WAWALauncher.Services.Services
         /// <returns>Update plan which can be processed in future.</returns>
         public async Task<UpdatePlanEntity> BuildUpdatePlan(IProgress<AssetManagerStatus> progress, CancellationToken ct)
         {
-            
+            Log.Information("Update plan building started");
             var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
 
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
@@ -71,6 +72,11 @@ namespace WAWALauncher.Services.Services
         /// <param name="ct">Cancellation token.</param>
         public async Task ExecuteUpdatePlan(UpdatePlanEntity updatePlan, IProgress<AssetManagerStatus> progress, CancellationToken ct)
         {
+            if(updatePlan.PlanType == UpdatePlanType.Deactivated)
+            {
+                Log.Information("Update plan was deactivated.");
+                return;
+            }
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
             var assembly = await _jsonFileService.ReadAsync<AssemblyModel>(
                 Path.Combine(CommonConstants.LauncherSpecialFilesPath, 

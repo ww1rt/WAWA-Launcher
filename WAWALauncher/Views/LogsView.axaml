@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewmodels="using:WAWALauncher.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="viewmodels:LogsViewModel"
+             x:Class="WAWALauncher.Views.LogsView">
+  
+  <Grid ShowGridLines="True">
+	  <Grid.RowDefinitions>
+          <RowDefinition Height="1" MaxHeight="1" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="50" MaxHeight="50" />
+      </Grid.RowDefinitions>
+
+          <ListBox Grid.Row="1" ItemsSource="{Binding Lines}"></ListBox>
+
+          <Button Grid.Row="2" Content="Open logs folder" Command="{Binding OpenLogsFolderCommand}"></Button>
+  </Grid>
+</UserControl>
