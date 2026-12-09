@@ -8,8 +8,16 @@
     <Application.DataTemplates>
         <local:ViewLocator/>
     </Application.DataTemplates>
-  
+    
+    <Application.Resources>
+        
+    </Application.Resources>
+    
     <Application.Styles>
         <FluentTheme />
+            
+            <StyleInclude Source="avares://WAWALauncher/Styles/Colors.axaml" />
+            <StyleInclude Source="avares://WAWALauncher/Styles/ComboBoxStyle.axaml"/>
+            <StyleInclude Source="avares://WAWALauncher/Styles/WawaStyle.axaml" />
     </Application.Styles>
 </Application>

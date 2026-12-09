@@ -32,16 +32,21 @@
                 <TextBlock>Nickname</TextBlock>
                 <TextBox></TextBox>
                 <StackPanel>
-                    <Button IsEnabled="{Binding !IsLaunching}" Command="{Binding PlayCommand}">Play</Button>
-                    <Button IsEnabled="{Binding !IsDownloading}" Command="{Binding DownloadCommand}">Update</Button>
+                    <Button Classes="primary" IsEnabled="{Binding !IsLaunching}" Command="{Binding PlayCommand}">Play</Button>
+                    <Button Classes="primary" IsEnabled="{Binding !IsDownloading}" Command="{Binding DownloadCommand}">Update</Button>
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1">
 			    <ContentControl Content="{Binding CurrentView}"></ContentControl>
             </StackPanel>
         </Grid>
-
-        <ProgressBar Background="White" BorderBrush="Blue" BorderThickness="0.3" Grid.Row="2" Value="{Binding DownloadProgress}"></ProgressBar>
+        <Panel Grid.Row="2">
+            <Panel.Resources>
+                <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush"
+                                 Color="{StaticResource Color.CounterAccent}" />
+            </Panel.Resources>
+            <ProgressBar ShowProgressText="true" ProgressTextFormat="{Binding StatusText}" Background="White" BorderBrush="Blue" BorderThickness="0.3" Grid.Row="2" Value="{Binding DownloadProgress}"></ProgressBar>
+        </Panel>
     </Grid>
 
 </Window>

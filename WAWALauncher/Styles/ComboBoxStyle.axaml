@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Design.PreviewWith>
+        <Border Padding="20">
+            <ComboBox AutoScrollToSelectedItem="True">
+                <ComboBoxItem IsSelected="True">Item1</ComboBoxItem>
+                <ComboBoxItem>Item2</ComboBoxItem>
+                <ComboBoxItem>Item3</ComboBoxItem> 
+            </ComboBox>
+        </Border>
+    </Design.PreviewWith>
+
+    <ControlTheme x:Key="ComboBoxItemTheme" TargetType="ComboBoxItem">
+        <Setter Property="Background" Value="{StaticResource ComboboxItemBrush.Background}" />
+        <Setter Property="Foreground" Value="{StaticResource ComboboxItemBrush.Foreground}" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Margin" Value="4,2" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter x:Name="PART_ContentPresenter"
+                                  Background="{TemplateBinding Background}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Padding="{TemplateBinding Padding}"
+                                  CornerRadius="6"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
+        </Style>
+        <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Brush.AccentPressed}" />
+        </Style>
+        <Style Selector="^:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="ComboBoxTheme"
+                  TargetType="ComboBox"
+                  BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="Background" Value="{StaticResource ComboboxBrush.Background}"/>
+        <Setter Property="Foreground" Value="{StaticResource ComboboxBrush.Foreground}"/>
+        <Setter Property="ItemContainerTheme" Value="{StaticResource ComboBoxItemTheme}" />
+    </ControlTheme>
+
+</ResourceDictionary>

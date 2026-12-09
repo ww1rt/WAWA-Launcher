@@ -1,0 +1,74 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+
+        <!-- Базовая палитра -->
+        <Color x:Key="Color.Light">#FFFFFF</Color>
+        <Color x:Key="Color.Basic">#E4E4F6</Color>
+        <Color x:Key="Color.Dark">#655B94</Color>
+        <Color x:Key="Color.Darkest">#222133</Color>
+        <!-- Базовые цвета -->
+        <Color x:Key="Color.Background">#14161B</Color>
+        <Color x:Key="Color.Surface">#C4DDFF</Color>
+        <Color x:Key="Color.SurfaceRaised">#252932</Color>
+        <Color x:Key="Color.Border">#FFFFFF</Color>
+
+        <!-- Акцент (изумруд) -->
+        <Color x:Key="Color.Accent">#FFFFFF</Color>
+        <Color x:Key="Color.AccentHover">#4EE2A8</Color>
+        <Color x:Key="Color.AccentPressed">#28B183</Color>
+        <Color x:Key="Color.OnAccent">#0B2B1F</Color>
+
+        <!-- Текст и семантика -->
+        <Color x:Key="Color.TextPrimary">#E9EAEC</Color>
+        <Color x:Key="Color.TextSecondary">#9BA1AD</Color>
+        <Color x:Key="Color.Danger">#F0565C</Color>
+        <Color x:Key="Color.Warning">#F5B84F</Color>
+        <Color x:Key="Color.CounterAccent">#0F0FD1</Color>
+
+        <!-- Кисти -->
+        <SolidColorBrush x:Key="Brush.Background" Color="{StaticResource Color.Background}" />
+        <SolidColorBrush x:Key="Brush.Surface" Color="{StaticResource Color.Surface}" />
+        <SolidColorBrush x:Key="Brush.SurfaceRaised" Color="{StaticResource Color.SurfaceRaised}" />
+        <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}" />
+        <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+        <SolidColorBrush x:Key="Brush.AccentHover" Color="{StaticResource Color.AccentHover}" />
+        <SolidColorBrush x:Key="Brush.AccentPressed" Color="{StaticResource Color.AccentPressed}" />
+        <SolidColorBrush x:Key="Brush.OnAccent" Color="{StaticResource Color.OnAccent}" />
+        <SolidColorBrush x:Key="Brush.TextPrimary" Color="{StaticResource Color.TextPrimary}" />
+        <SolidColorBrush x:Key="Brush.TextSecondary" Color="{StaticResource Color.TextSecondary}" />
+        <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
+        <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
+        <SolidColorBrush x:Key="Brush.CounterAccent" Color="{StaticResource Color.CounterAccent}" />
+
+        <SolidColorBrush x:Key="ProgressBarBrush.Background" Color="#C4DDFF" Opacity="12"/>
+        <SolidColorBrush x:Key="ProgressBarBrush.IndicatorBackground" Color="#FFFFFF" Opacity="35"/>
+
+        <SolidColorBrush x:Key="PrimaryButtonBrush.Background" Color="{StaticResource Color.Light}"/>
+        <SolidColorBrush x:Key="PrimaryButtonBrush.Content" Color="{StaticResource Color.Darkest}"/>
+        <SolidColorBrush x:Key="PrimaryButtonBrush.Background.PtrOver" Color="{StaticResource Color.Basic}"/>
+        <SolidColorBrush x:Key="PrimaryButtonBrush.Content.PtrOver" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="PrimaryButtonBrush.Background.Pressed" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="PrimaryButtonBrush.Content.Pressed" Color="{StaticResource Color.Light}"/>
+        <SolidColorBrush x:Key="PrimaryButtonBrush.Background.Disabled" Color="{StaticResource Color.Darkest}"/>
+        <SolidColorBrush x:Key="PrimaryButtonBrush.Content.Disabled" Color="{StaticResource Color.Dark}"/>
+
+        <SolidColorBrush x:Key="SecondaryButtonBrush.Background" Color="{StaticResource Color.Darkest}"/>
+        <SolidColorBrush x:Key="SecondaryButtonBrush.Content" Color="{StaticResource Color.Light}"/>
+        <SolidColorBrush x:Key="SecondaryButtonBrush.Background.PtrOver" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="SecondaryButtonBrush.Content.PtrOver" Color="{StaticResource Color.Light}"/>
+        <SolidColorBrush x:Key="SecondaryButtonBrush.Background.Pressed" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="SecondaryButtonBrush.Content.Pressed" Color="{StaticResource Color.Darkest}"/>
+        <SolidColorBrush x:Key="SecondaryButtonBrush.Background.Disabled" Color="{StaticResource Color.Darkest}"/>
+        <SolidColorBrush x:Key="SecondaryButtonBrush.Content.Disabled" Color="{StaticResource Color.Dark}"/>
+
+        <SolidColorBrush x:Key="ComboboxBrush.Background" Color="{StaticResource Color.Basic}"/>
+        <SolidColorBrush x:Key="ComboboxBrush.Foreground" Color="{StaticResource Color.Darkest}"/>
+
+        <SolidColorBrush x:Key="ComboboxItemBrush.Background" Color="{StaticResource Color.Basic}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Background.PtrOver" Color="{StaticResource Color.Basic}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.PtrOver" Color="{StaticResource Color.Dark}"/>
+
+    </Styles.Resources>
+</Styles>

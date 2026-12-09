@@ -1,0 +1,165 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+      
+    <Design.PreviewWith>
+        <Border Padding="20">
+            <StackPanel>
+                <ComboBox SelectedItem="selectedItem">
+                    <ComboBoxItem>Item 1</ComboBoxItem>
+                    <ComboBoxItem>Item 2</ComboBoxItem>
+                </ComboBox>
+                
+            </StackPanel>
+            <!-- Add Controls for Previewer Here -->
+        </Border>
+        
+    </Design.PreviewWith>
+
+
+    <!-- ═══════════════════ ОКНО ═══════════════════ -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{StaticResource Brush.Background}" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextPrimary}" />
+        <Setter Property="FontFamily"
+                Value="avares://WAWALauncher/Assets/Fonts/DigitalPixelV60-Regular.otf#Digital Pixel" />
+        <Setter Property="FontSize" Value="6" />
+    </Style>
+
+    <!-- ═══════════════════ ТИПОГРАФИКА ═══════════════════ -->
+    <!-- Пиксельный шрифт для заголовков -->
+    <Style Selector="TextBlock.icon">
+                <Setter Property="FontFamily"
+                Value="avares://WAWALauncher/Assets/Fonts/Font Awesome 7 Free-Regular-400.otf#Font Awesome 7 Free" />
+    </Style>
+    <Style Selector="TextBlock.example">
+        <Setter Property="FontFamily"
+                Value="avares://WAWALauncher/Assets/Fonts/DigitalPixelV60-Regular.otf#Digital Pixel" />
+        <Setter Property="FontSize" Value="7" />
+    </Style>
+
+    <Style Selector="TextBlock.h1">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.secondary">
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+    </Style>
+    <Style Selector="TextBlock.accent">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- ═══════════════════ КНОПКИ ═══════════════════ -->
+    <!-- Базовая кнопка -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{StaticResource PrimaryButtonBrush.Background}"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryButtonBrush.Content}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource PrimaryButtonBrush.Content}"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Padding" Value="16, 10" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource PrimaryButtonBrush.Background.PtrOver}"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryButtonBrush.Content.PtrOver}"/>
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource PrimaryButtonBrush.Background.Pressed}"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryButtonBrush.Content.Pressed}"/>
+    </Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource PrimaryButtonBrush.Background.Disabled}"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryButtonBrush.Content.Disabled}"/>
+    </Style>
+
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="{StaticResource SecondaryButtonBrush.Background}"/>
+        <Setter Property="Foreground" Value="{StaticResource SecondaryButtonBrush.Content}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource SecondaryButtonBrush.Content}"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Padding" Value="16, 10" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SecondaryButtonBrush.Background.PtrOver}"/>
+        <Setter Property="Foreground" Value="{StaticResource SecondaryButtonBrush.Content.PtrOver}"/>
+    </Style>
+    <Style Selector="Button.secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SecondaryButtonBrush.Background.Pressed}"/>
+        <Setter Property="Foreground" Value="{StaticResource SecondaryButtonBrush.Content.Pressed}"/>
+    </Style>
+    <Style Selector="Button.secondary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SecondaryButtonBrush.Background.Disabled}"/>
+        <Setter Property="Foreground" Value="{StaticResource SecondaryButtonBrush.Content.Disabled}"/>
+    </Style>
+
+
+
+    <!-- ═══════════════════ ПОЛЯ ВВОДА ═══════════════════ -->
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextPrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="CaretBrush" Value="{StaticResource Brush.Accent}" />
+        
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+    </Style>
+
+    <!-- ═══════════════════ ПРОГРЕСС ═══════════════════ -->
+    <Style Selector="ProgressBar">
+        <Setter Property="Foreground" Value="{StaticResource ProgressBarBrush.IndicatorBackground}" />
+        <Setter Property="Background" Value="{StaticResource ProgressBarBrush.Background}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="CornerRadius" Value="4,4,4,4" />
+        <Setter Property="MinHeight" Value="25" />
+        
+    </Style>
+
+
+
+    <Style Selector="ProgressBar /template/ TextBlock">
+        <Setter Property="Opacity" Value="35"/>
+        <Setter Property="Foreground" Value="{StaticResource Brush.CounterAccent}"/>
+    </Style>
+    <!-- ═══════════════════ КОНТЕЙНЕРЫ ═══════════════════ -->
+    <!-- Карточка -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!-- Список (например, логи) -->
+    <Style Selector="ListBox">
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <Style Selector="ListBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="Padding" Value="8,4" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
+    </Style>
+</Styles>
