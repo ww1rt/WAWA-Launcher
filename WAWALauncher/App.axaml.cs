@@ -2,12 +2,18 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
+using Avalonia.Logging;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using System.Linq;
 using WAWALauncher.Extensions;
 using WAWALauncher.ViewModels;
 using WAWALauncher.Views;
+using Serilog;
+using WAWALauncher.Infrastructure;
+using System;
+using System.IO;
+using WAWALauncher.Infrastructure.Logging;
 
 namespace WAWALauncher
 {
@@ -20,14 +26,28 @@ namespace WAWALauncher
 
         public override void OnFrameworkInitializationCompleted()
         {
+            var inMemorySink = new InMemoryLogSink();
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Debug()
+                .WriteTo.Sink(inMemorySink, Serilog.Events.LogEventLevel.Debug)
+                .WriteTo.Console()
+                .WriteTo.File(
+                    Path.Combine(CommonConstants.LauncherSpecialFilesPath, $"log-{DateTime.UtcNow.ToString("yyMMdd-HHmmss")}.log"))
+                .CreateLogger();
 
+            Log.Information("Initialization");
+            Log.Information("Initialization of service collection");
             var collection = new ServiceCollection();
 
+            collection.AddSingleton(inMemorySink);
             collection.AddViewModels();
             collection.AddServices();
 
             // Creates a ServiceProvider containing services from the provided IServiceCollection
             var services = collection.BuildServiceProvider();
+
+            Log.Information("Service collection initialized");
+            Log.Information("Creation of window");
 
             var vm = services.GetRequiredService<MainWindowViewModel>();
 
@@ -40,6 +60,7 @@ namespace WAWALauncher
             }
 
             base.OnFrameworkInitializationCompleted();
+            Log.Information("Framework initialization completed");
         }
     }
 }
