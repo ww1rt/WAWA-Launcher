@@ -5,6 +5,7 @@ using System.Text;
 using WAWALauncher.Infrastructure;
 using WAWALauncher.Services;
 using WAWALauncher.Services.Services;
+using WAWALauncher.Services.Services.CommonServices;
 using WAWALauncher.Services.Services.ExtractorService;
 using WAWALauncher.ViewModels;
 

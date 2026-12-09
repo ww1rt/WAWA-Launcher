@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 
-namespace WAWALauncher.Services.Services
+namespace WAWALauncher.Services.Services.CommonServices
 {
     /// <summary>
     /// Represents the service which works with the JSON files.

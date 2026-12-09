@@ -6,6 +6,7 @@ using System.Text;
 using WAWALauncher.Infrastructure;
 using WAWALauncher.Services.Extensions;
 using WAWALauncher.Services.Models;
+using WAWALauncher.Services.Services.CommonServices;
 using WAWALauncher.Services.Services.ExtractorService;
 
 namespace WAWALauncher.Services.Services
