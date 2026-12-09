@@ -9,7 +9,14 @@ namespace WAWALauncher.Services
 {
     public class InstallationStrategiesFactory : IInstallationStrategiesFactory
     {
-        public List<IInstallationStrategy> CreateStrategy(UpdatePlan updatePlan)
+        /// <summary>
+        /// Gets the update plan and creates the installation strategies based on plan units. 
+        /// </summary>
+        /// <param name="updatePlan">Update plan.</param>
+        /// <returns>List of installation strategies.</returns>
+        /// <exception cref="NotImplementedException">Thrown when factory cannot create strategy.</exception>
+        /// <remarks>See the Strategy GoF pattern.</remarks>
+        public List<IInstallationStrategy> CreateStrategy(UpdatePlanEntity updatePlan)
         {
             var strategies = new List<IInstallationStrategy>();
             foreach (var unit in updatePlan.Units)

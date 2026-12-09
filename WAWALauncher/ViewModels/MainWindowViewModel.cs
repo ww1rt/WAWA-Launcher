@@ -17,7 +17,12 @@ namespace WAWALauncher.ViewModels
         private readonly ILauncherService _launcherService;
         private readonly IAssetsManagerService _assetsManagerService;
 
-        private UpdatePlan _updatePlan;
+        private readonly LogsViewModel _logsPageViewModel;
+
+        private UpdatePlanEntity _updatePlan;
+
+        [ObservableProperty]
+        private ObservableObject _currentView;
 
         [ObservableProperty]
         private bool _isLaunching;
@@ -36,10 +41,12 @@ namespace WAWALauncher.ViewModels
             
         }
 
-        public MainWindowViewModel(ILauncherService launcherService, IAssetsManagerService assetsManagerService)
+        public MainWindowViewModel(ILauncherService launcherService, IAssetsManagerService assetsManagerService, LogsViewModel logsPageViewModel)
         {
             _launcherService = launcherService;
             _assetsManagerService = assetsManagerService;
+            _logsPageViewModel = logsPageViewModel;
+            _currentView = _logsPageViewModel;
         }
 
         [RelayCommand(CanExecute = nameof(CanLaunch))]
@@ -114,7 +121,7 @@ namespace WAWALauncher.ViewModels
                 DownloadProgress = 0;
                 //StatusText += $"\nВышла новая версия сборки.\nСкачиваю...";
                 //TODO: Download just described in plan units.
-                await _assetsManagerService.DownloadAssets(_updatePlan, progress, ct);
+                await _assetsManagerService.ExecuteUpdatePlan(_updatePlan, progress, ct);
 
                 //await _assetsManagerService.UnpackAssets(_updatePlan, progress, ct);
             }
@@ -124,7 +131,7 @@ namespace WAWALauncher.ViewModels
             }
         }
 
-        private string EvaluateStatusText(UpdatePlan updatePlan)
+        private string EvaluateStatusText(UpdatePlanEntity updatePlan)
         {
             if (updatePlan.PlanType == UpdatePlanType.Full) return $"Необходима полная загрузка.";
             if (updatePlan.PlanType == UpdatePlanType.Partial) return $"Необходимо частичное обновление.\nСкачиваемые компоненты: {string.Join("\n    ", updatePlan.Units.Select(u => u.AssetType.ToString()))}";

@@ -1,4 +1,5 @@
 ﻿using Downloader;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,12 +13,12 @@ namespace WAWALauncher.Services.Services
     public class AssetsManagerService : IAssetsManagerService
     {
         private readonly IJsonFileService _jsonFileService;
-        private readonly IExtractorService _extractorService;
+        private readonly IInstallationService _installationService;
 
-        public AssetsManagerService(IJsonFileService jsonFileService, IExtractorService extractorService)
+        public AssetsManagerService(IJsonFileService jsonFileService, IInstallationService extractorService)
         {
             _jsonFileService = jsonFileService;
-            _extractorService = extractorService;
+            _installationService = extractorService;
         }
 
         private DownloadConfiguration CreateConfiguration(int chunkCount = 8, int maxTryAgainOnFailure = 3)
@@ -35,9 +36,15 @@ namespace WAWALauncher.Services.Services
             return downloadConfig;
         }
 
-        public async Task<UpdatePlan> BuildUpdatePlan(IProgress<AssetManagerStatus> progress, CancellationToken ct)
+        /// <summary>
+        /// Gets the information about actual version from server and builds the update plan.
+        /// </summary>
+        /// <param name="progress">Outer progress object for progress reporting.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>Update plan which can be processed in future.</returns>
+        public async Task<UpdatePlanEntity> BuildUpdatePlan(IProgress<AssetManagerStatus> progress, CancellationToken ct)
         {
-            
+            Log.Information("Update plan building started");
             var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
 
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
@@ -48,8 +55,7 @@ namespace WAWALauncher.Services.Services
             {
                 progress.Report(new AssetManagerStatus(AssetManagerStage.CheckingForUpdates, percentValue));
             });
-            await Download(CommonConstants.AssemblyVersionsUrl, CommonConstants.LauncherSpecialFilesPath, "assembly.json", CreateConfiguration(), innerProgress , ct);
-            //TODO: don't forget to remove that____________________________________________________________^^^^^^^^^^^^^______________________________________________
+            await Download(CommonConstants.AssemblyVersionsUrl, CommonConstants.LauncherSpecialFilesPath, CommonConstants.AssemblyVersionsFilename, CreateConfiguration(), innerProgress , ct);
             var assembly = await _jsonFileService.ReadAsync<AssemblyModel>(Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.AssemblyVersionsFilename));
 
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
@@ -58,43 +64,19 @@ namespace WAWALauncher.Services.Services
 
         }
 
-        private async Task<UpdatePlan> CreateUpdatePlan(AssemblyModel assembly)
+        /// <summary>
+        /// Gets the update plan and executes it.
+        /// </summary>
+        /// <param name="updatePlan">Update plan.</param>
+        /// <param name="progress">Outer progress object for reporting.</param>
+        /// <param name="ct">Cancellation token.</param>
+        public async Task ExecuteUpdatePlan(UpdatePlanEntity updatePlan, IProgress<AssetManagerStatus> progress, CancellationToken ct)
         {
-            var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
-
-            var plan = new UpdatePlan(assembly);
-
-            if (!File.Exists(downloadedAssemblyVersionsFilename))
+            if(updatePlan.PlanType == UpdatePlanType.Deactivated)
             {
-                return plan;
+                Log.Information("Update plan was deactivated.");
+                return;
             }
-            else 
-            {
-                var downloadedAssembly = await _jsonFileService.ReadAsync<AssemblyModel>(downloadedAssemblyVersionsFilename);
-
-                if (downloadedAssembly == assembly)
-                {
-                    plan.DeactivatePlan();
-                    return plan;
-                    
-                }
-                else
-                {
-                    if (assembly.CoreVersion == downloadedAssembly.CoreVersion)
-                        plan.ChangeUnit(AssetType.Core, false);
-
-                    if (assembly.ModpackVersion == downloadedAssembly.ModpackVersion)
-                        plan.ChangeUnit(AssetType.Mods, false);
-
-                    if (assembly.ResourcesVersion == downloadedAssembly.ResourcesVersion)
-                        plan.ChangeUnit(AssetType.Resources, false);
-
-                    return plan;
-                }
-            }            
-        }
-        public async Task DownloadAssets(UpdatePlan updatePlan, IProgress<AssetManagerStatus> progress, CancellationToken ct)
-        {
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
             var assembly = await _jsonFileService.ReadAsync<AssemblyModel>(
                 Path.Combine(CommonConstants.LauncherSpecialFilesPath, 
@@ -111,26 +93,56 @@ namespace WAWALauncher.Services.Services
                 });
                 await Download(unit.URL, Path.Combine(CommonConstants.LauncherDownloadsPath, updatePlan.AssemblyName), unit.ArchiveFileName, CreateConfiguration(), innerProgress, ct);
             }
-
-            //var coreProgress = new Progress<double>(p =>
-            //{
-            //    progress.Report(new AssetManagerStatus(AssetManagerStage.DownloadingCore, p));
-            //
-            //});
-            //await Download(assembly.CoreURL, CommonConstants.LauncherDownloadsPath, null, CreateConfiguration(), coreProgress, ct);
-
+           
             progress.Report(new AssetManagerStatus(AssetManagerStage.DownloadingComplete, 0));
 
             progress.Report(new AssetManagerStatus(AssetManagerStage.ApplyingChanges, 0));
 
-            await _extractorService.Extract(updatePlan);
+            await _installationService.Install(updatePlan);
+
+            var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
+            await _jsonFileService.WriteAsync<AssemblyModel>(downloadedAssemblyVersionsFilename, assembly, ct);
+            
+            progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
 
         }
 
-        public async Task UnpackAssets(UpdatePlan updatePlan, IProgress<AssetManagerStatus> progress, CancellationToken ct)
+        private async Task<UpdatePlanEntity> CreateUpdatePlan(AssemblyModel assembly)
         {
-            await _extractorService.Extract(updatePlan);
+            var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
+
+            var plan = new UpdatePlanEntity(assembly);
+
+            if (!File.Exists(downloadedAssemblyVersionsFilename))
+            {
+                return plan;
+            }
+            else
+            {
+                var downloadedAssembly = await _jsonFileService.ReadAsync<AssemblyModel>(downloadedAssemblyVersionsFilename);
+
+                if (downloadedAssembly == assembly)
+                {
+                    plan.DeactivatePlan();
+                    return plan;
+
+                }
+                else
+                {
+                    if (assembly.CoreVersion == downloadedAssembly.CoreVersion)
+                        plan.ChangeUnit(AssetType.Core, false);
+
+                    if (assembly.ModpackVersion == downloadedAssembly.ModpackVersion)
+                        plan.ChangeUnit(AssetType.Mods, false);
+
+                    if (assembly.ResourcesVersion == downloadedAssembly.ResourcesVersion)
+                        plan.ChangeUnit(AssetType.Resources, false);
+
+                    return plan;
+                }
+            }
         }
+
         private async Task Download(string url, string directory, string filename, DownloadConfiguration downloadConfig, IProgress<double> progress, CancellationToken ct)
         {
             using var downloader = DownloadBuilder.New()
