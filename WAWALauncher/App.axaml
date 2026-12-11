@@ -17,7 +17,7 @@
         <FluentTheme />
             
             <StyleInclude Source="avares://WAWALauncher/Styles/Colors.axaml" />
-            <StyleInclude Source="avares://WAWALauncher/Styles/ComboBoxStyle.axaml"/>
+            <!--StyleInclude Source="avares://WAWALauncher/Styles/ComboBoxStyle.axaml"/-->
             <StyleInclude Source="avares://WAWALauncher/Styles/WawaStyle.axaml" />
     </Application.Styles>
 </Application>
