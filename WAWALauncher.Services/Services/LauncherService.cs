@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using WAWALauncher.Infrastructure;
+using WAWALauncher.Services.Models;
 
 namespace WAWALauncher.Services.Services
 {
@@ -11,12 +13,6 @@ namespace WAWALauncher.Services.Services
     /// </summary>
     public sealed class LauncherService : ILauncherService
     {
-        /// <summary>Временная папка сборки по умолчанию до подключения настроек и менеджера ресурсов.</summary>
-        private const string DefaultInstancePath = @"D:\LIR\chill-wawa";
-
-        /// <summary>Идентификатор установленного профиля, используемый при пустом параметре.</summary>
-        private const string DefaultProfileId = "1.21.1";
-
         /// <summary>Имя игрока для локального запуска, если пользователь не передал ник.</summary>
         private const string DefaultNickname = "Player";
 
@@ -142,11 +138,18 @@ namespace WAWALauncher.Services.Services
         private static readonly SemaphoreSlim LaunchLock = new(1, 1);
         private static Process? _game;
         private static Task? _logTask;
+        private readonly IJsonFileService _jsonFileService;
+
+        public LauncherService(IJsonFileService jsonFileService)
+        {
+            _jsonFileService = jsonFileService;
+        }
 
         /// <summary>Подготавливает сборку, запускает Java и проверяет раннее завершение процесса.</summary>
         /// <param name="gameParams">
         /// Необязательные поля: instancePath|profileId|ramGb|mainClass|nickname.
-        /// Пустые поля используют значения по умолчанию; mainClass берётся из JSON профиля.
+        /// Пустой instancePath использует стандартную папку установки, пустой profileId — профиль
+        /// из метаданных установленной сборки; mainClass берётся из JSON профиля.
         /// </param>
         /// <remarks>Завершение метода не подтверждает загрузку главного меню игры.</remarks>
         public async Task LaunchGame(string gameParams)
@@ -158,6 +161,7 @@ namespace WAWALauncher.Services.Services
                 ValidatePlatform();
 
                 LaunchParameters parameters = ParseParameters(gameParams);
+                parameters = await ResolveInstallationParametersAsync(parameters);
                 ValidateParameters(parameters);
                 InstallationPaths paths = CreateInstallationPaths(parameters);
                 JsonElement profile = await LoadProfileAsync(paths.ProfileJson);
@@ -208,11 +212,31 @@ namespace WAWALauncher.Services.Services
         {
             string[] parts = (gameParams ?? string.Empty).Split(ParameterSeparator);
             return new LaunchParameters(
-                Path.GetFullPath(GetParameter(parts, LaunchParameterIndex.InstancePath, DefaultInstancePath)),
-                GetParameter(parts, LaunchParameterIndex.ProfileId, DefaultProfileId),
+                Path.GetFullPath(GetParameter(parts, LaunchParameterIndex.InstancePath, CommonConstants.GetDefaultMinecraftInstallationPath)),
+                GetParameter(parts, LaunchParameterIndex.ProfileId, string.Empty),
                 ParseMemory(GetParameter(parts, LaunchParameterIndex.MemoryGb, DefaultMemoryGb.ToString())),
                 GetParameter(parts, LaunchParameterIndex.MainClass, string.Empty),
                 GetParameter(parts, LaunchParameterIndex.Nickname, DefaultNickname));
+        }
+
+        /// <summary>
+        /// Берёт профиль из метаданных установленной сборки, если вызывающая сторона его не указала.
+        /// Эти метаданные записываются менеджером ресурсов после успешной установки.
+        /// </summary>
+        private async Task<LaunchParameters> ResolveInstallationParametersAsync(LaunchParameters parameters)
+        {
+            if (!string.IsNullOrEmpty(parameters.ProfileId))
+                return parameters;
+
+            AssemblyModel? installedAssembly = await _jsonFileService.ReadAsync<AssemblyModel>(
+                CommonConstants.DownloadedAssemblyVersionsFilePath);
+            if (string.IsNullOrWhiteSpace(installedAssembly?.ProfileId))
+            {
+                throw new InvalidOperationException(
+                    "Не удалось определить профиль установленной сборки. Сначала проверьте/установите игру через обновление.");
+            }
+
+            return parameters with { ProfileId = installedAssembly.ProfileId.Trim() };
         }
 
         private static string GetParameter(string[] parts, LaunchParameterIndex parameter, string fallback)

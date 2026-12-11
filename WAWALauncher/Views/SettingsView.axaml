@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="450"
+             x:Class="WAWALauncher.Views.SettingsView">
+    <Grid ShowGridLines="True">
+        <TabControl x:Name="SettingsTabs" Grid.Row="0" Grid.Column="0"
+                    TabStripPlacement="Top" SelectedIndex="0"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <TabControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" />
+                </ItemsPanelTemplate>
+            </TabControl.ItemsPanel>
+
+            <TabItem Header="Minecraft">
+                <Grid RowDefinitions="*,Auto,Auto,Auto" ColumnDefinitions="*,Auto"
+                      ShowGridLines="True">
+                    <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                          RowDefinitions="Auto,*" ColumnDefinitions="*,Auto"
+                          ShowGridLines="True">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Allocated RAM"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="1"
+                                   Text="{Binding #RamSlider.Value, StringFormat='{}{0:0} ГБ'}"
+                                   VerticalAlignment="Center" />
+                        <Slider x:Name="RamSlider" Grid.Row="1" Grid.Column="0"
+                                Grid.ColumnSpan="2" Minimum="1" Maximum="16" Value="2"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                          ColumnDefinitions="*,*" ShowGridLines="True">
+                        <CheckBox x:Name="FullscreenCheckBox" Grid.Row="0" Grid.Column="0"
+                                  Content="Fullscreen" />
+                        <CheckBox x:Name="DisableBackgroundSoundCheckBox"
+                                  Grid.Row="0" Grid.Column="1"
+                                  Content="Disable the background video sound" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="Game folder:" />
+
+                    <TextBox x:Name="GameFolderTextBox" Grid.Row="3" Grid.Column="0"
+                             Text=".minecraft" HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch" VerticalContentAlignment="Center" />
+                    <Button x:Name="BrowseGameFolderButton" Grid.Row="3" Grid.Column="1"
+                            Content="Review" HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center" />
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Launcher" />
+        </TabControl>
+
+        <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal"
+                    HorizontalAlignment="Left" VerticalAlignment="Top">
+            <TextBlock Text="⚙" VerticalAlignment="Center" />
+            <TextBlock Text="Settings" VerticalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</UserControl>
