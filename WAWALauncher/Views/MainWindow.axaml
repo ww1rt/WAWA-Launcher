@@ -31,6 +31,11 @@
             <StackPanel Grid.Column="0">
                 <TextBlock>Nickname</TextBlock>
                 <TextBox></TextBox>
+                <TextBlock>Version</TextBlock>
+                <ComboBox PlaceholderText="Select Version">
+                    <ComboBoxItem>Stub1</ComboBoxItem>
+                    <ComboBoxItem>Stub2</ComboBoxItem>
+                </ComboBox>
                 <StackPanel>
                     <Button Classes="primary" IsEnabled="{Binding !IsLaunching}" Command="{Binding PlayCommand}">Play</Button>
                     <Button Classes="primary" IsEnabled="{Binding !IsDownloading}" Command="{Binding DownloadCommand}">Update</Button>

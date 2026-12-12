@@ -10,7 +10,12 @@
     </Application.DataTemplates>
     
     <Application.Resources>
-        
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://WAWALauncher/Styles/ComboBoxItemStyle.axaml"/>
+                <ResourceInclude Source="avares://WAWALauncher/Styles/ComboBoxStyle.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
     
     <Application.Styles>

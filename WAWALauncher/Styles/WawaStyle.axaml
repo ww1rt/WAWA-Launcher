@@ -147,6 +147,9 @@
         <Setter Property="Padding" Value="16" />
     </Style>
 
+    <Style Selector="ComboBox">
+        <Setter Property="Theme" Value="{StaticResource {x:Type ComboBox}}"/>
+    </Style>
     <!-- Список (например, логи) -->
     <Style Selector="ListBox">
         <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
