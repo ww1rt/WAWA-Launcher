@@ -1,478 +1,351 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using WAWALauncher.Infrastructure;
-using WAWALauncher.Services.Models;
 
 namespace WAWALauncher.Services.Services
 {
-    /// <summary>
-    /// Собирает параметры запуска по JSON установленного профиля и запускает Java.
-    /// </summary>
+    /// <summary>Формирует параметры из JSON профиля установленной сборки и запускает игру.</summary>
     public sealed class LauncherService : ILauncherService
     {
-        private static readonly SemaphoreSlim LaunchLock = new(1, 1);
-        private static Process? _game;
-        private static Task? _logTask;
-        private readonly IJsonFileService _jsonFileService;
+        private const string DefaultPlayerName = "Player";
+        private const string OfflinePlayerPrefix = "OfflinePlayer:";
+        private const string LauncherName = "WAWALauncher";
+        private const string LauncherVersion = "1.0";
+        private const string OfflineAccessToken = "0";
+        private const string OfflineUserType = "offline";
+        private const string OfflineUserProperties = "{}";
+        private const string DefaultVersionType = "release";
+        private static readonly Regex InvalidPathCharacters = new("[<>:\"/\\\\|?*]", RegexOptions.Compiled);
 
-        public LauncherService(IJsonFileService jsonFileService)
+        public Task LaunchGame()
         {
-            _jsonFileService = jsonFileService;
-        }
+            string gamePath = GetGamePath();
+            string installationPath = CommonConstants.GetDefaultMinecraftInstallationPath;
+            string profilePath = Path.ChangeExtension(gamePath, ".json");
 
-        /// <summary>Подготавливает сборку, запускает Java и проверяет раннее завершение процесса.</summary>
-        /// <param name="options">Типизированные настройки запуска.</param>
-        /// <remarks>Завершение метода не подтверждает загрузку главного меню игры.</remarks>
-        public async Task LaunchGame(LaunchOptions options)
-        {
-            await LaunchLock.WaitAsync();
-            try
+            using JsonDocument profile = JsonDocument.Parse(File.ReadAllText(profilePath));
+            JsonElement root = profile.RootElement;
+            string javaPath = GetJavaPath(root);
+
+            string profileId = Path.GetFileNameWithoutExtension(gamePath);
+            string versionName = GetString(root, "id") ?? profileId;
+            string mainClass = GetString(root, "mainClass")
+                ?? throw new InvalidDataException($"В профиле не указан главный класс: {profilePath}");
+            string assetsIndex = root.TryGetProperty("assetIndex", out JsonElement assetIndexElement)
+                ? GetString(assetIndexElement, "id") ?? GetString(root, "assets") ?? string.Empty
+                : GetString(root, "assets") ?? string.Empty;
+
+            string librariesPath = Path.Combine(installationPath, "libraries");
+            string nativesPath = Path.Combine(Path.GetDirectoryName(gamePath)!, "natives");
+            string assetsPath = Path.Combine(installationPath, "assets");
+            string playerName = GetPlayerName();
+
+            var variables = new Dictionary<string, string>(StringComparer.Ordinal)
             {
-                await ResetPreviousLaunchAsync();
-                ValidatePlatform();
+                ["natives_directory"] = nativesPath,
+                ["launcher_name"] = LauncherName,
+                ["launcher_version"] = LauncherVersion,
+                ["classpath"] = BuildClassPath(root, librariesPath, gamePath),
+                ["classpath_separator"] = Path.PathSeparator.ToString(),
+                ["library_directory"] = librariesPath,
+                ["version_name"] = versionName,
+                ["game_directory"] = installationPath,
+                ["assets_root"] = assetsPath,
+                ["assets_index_name"] = assetsIndex,
+                ["auth_player_name"] = playerName,
+                ["auth_uuid"] = GetOfflineUuid(playerName),
+                ["auth_access_token"] = OfflineAccessToken,
+                ["clientid"] = Guid.Empty.ToString(),
+                ["auth_xuid"] = "0",
+                ["user_type"] = OfflineUserType,
+                ["user_properties"] = OfflineUserProperties,
+                ["version_type"] = GetString(root, "type") ?? DefaultVersionType,
+            };
 
-                LaunchParameters parameters = ParseParameters(options);
-                parameters = await ResolveInstallationParametersAsync(parameters);
-                ValidateParameters(parameters);
-                InstallationPaths paths = CreateInstallationPaths(parameters);
-                JsonElement profile = await LoadProfileAsync(paths.ProfileJson);
-                string mainClass = ValidateProfile(profile);
-                int requiredJavaVersion = GetRequiredJavaVersion(profile);
-                string java = await FindJavaAsync(parameters.InstancePath, requiredJavaVersion);
-                string assetIndex = ValidateInstallation(profile, paths);
-
-                string classpath = BuildClasspath(profile, paths.Libraries);
-                Dictionary<string, string> variables = CreateVariables(parameters, paths, assetIndex, classpath);
-                List<string> arguments = BuildArguments(profile, mainClass, parameters.MemoryGb, variables);
-                var (logPath, argsPath) = await WriteLaunchFilesAsync(java, parameters, arguments);
-
-                _game = StartGame(java, parameters.InstancePath, argsPath);
-                _logTask = CaptureOutput(_game, logPath, argsPath);
-                await CheckEarlyExitAsync(_game, _logTask, logPath);
-            }
-            finally
+            if (root.TryGetProperty("logging", out JsonElement logging) &&
+                logging.TryGetProperty("client", out JsonElement clientLogging) &&
+                GetString(clientLogging, "file", "id") is string logConfigId)
             {
-                LaunchLock.Release();
-            }
-        }
-
-        /// <summary>Разобранные параметры запуска; проверяются перед обращением к файлам сборки.</summary>
-        private sealed record LaunchParameters(
-            string InstancePath, string ProfileId, int MemoryGb, string Nickname);
-
-        /// <summary>Пути к файлам и каталогам одной выбранной установки.</summary>
-        private sealed record InstallationPaths(string ProfileJson, string Libraries, string Natives, string Assets);
-
-        private static async Task ResetPreviousLaunchAsync()
-        {
-            if (_game is { HasExited: false })
-                throw new InvalidOperationException("Minecraft уже запущен этим лаунчером.");
-            if (_logTask != null) await _logTask;
-            _game?.Dispose();
-            _game = null;
-            _logTask = null;
-        }
-
-        private static void ValidatePlatform()
-        {
-            if (!OperatingSystem.IsWindows())
-                throw new PlatformNotSupportedException("Эта сборка настроена для Windows x64.");
-        }
-
-        /// <summary>Нормализует типизированные настройки и подставляет значения по умолчанию.</summary>
-        private static LaunchParameters ParseParameters(LaunchOptions? options)
-        {
-            options ??= new LaunchOptions();
-            return new LaunchParameters(
-                Path.GetFullPath(string.IsNullOrWhiteSpace(options.InstancePath)
-                    ? CommonConstants.GetDefaultMinecraftInstallationPath : options.InstancePath),
-                options.ProfileId?.Trim() ?? string.Empty,
-                options.MaximumMemoryGb,
-                string.IsNullOrWhiteSpace(options.PlayerName) ? LaunchDefaults.PlayerName : options.PlayerName.Trim());
-        }
-
-        /// <summary>
-        /// Берёт профиль из метаданных установленной сборки, если вызывающая сторона его не указала.
-        /// Эти метаданные записываются менеджером ресурсов после успешной установки.
-        /// </summary>
-        private async Task<LaunchParameters> ResolveInstallationParametersAsync(LaunchParameters parameters)
-        {
-            if (!string.IsNullOrEmpty(parameters.ProfileId))
-                return parameters;
-
-            AssemblyModel? installedAssembly = await _jsonFileService.ReadAsync<AssemblyModel>(
-                CommonConstants.DownloadedAssemblyVersionsFilePath);
-            if (string.IsNullOrWhiteSpace(installedAssembly?.ProfileId))
-            {
-                throw new InvalidOperationException(
-                    "Не удалось определить профиль установленной сборки. Сначала проверьте/установите игру через обновление.");
+                string logConfigPath = Path.Combine(assetsPath, "log_configs", logConfigId);
+                if (File.Exists(logConfigPath))
+                    variables["path"] = logConfigPath;
             }
 
-            return parameters with { ProfileId = installedAssembly.ProfileId.Trim() };
-        }
-
-        private static void ValidateParameters(LaunchParameters parameters)
-        {
-            if (!Regex.IsMatch(parameters.ProfileId, LaunchValidation.ProfileIdPattern) || parameters.ProfileId is "." or "..")
-                throw new ArgumentException("Некорректный ProfileId.");
-            if (!Regex.IsMatch(parameters.Nickname, LaunchValidation.PlayerNamePattern))
-                throw new ArgumentException("Ник: от 1 до 16 латинских букв, цифр или знаков _.");
-            if (parameters.MemoryGb < LaunchDefaults.MinimumMemoryGb || parameters.MemoryGb > LaunchDefaults.MaximumAllowedMemoryGb)
-                throw new ArgumentException($"Объём памяти должен быть от {LaunchDefaults.MinimumMemoryGb} до {LaunchDefaults.MaximumAllowedMemoryGb} ГБ.");
-        }
-
-        private static InstallationPaths CreateInstallationPaths(LaunchParameters parameters)
-        {
-            string versionFolder = Path.Combine(parameters.InstancePath, MinecraftLayout.VersionsDirectory, parameters.ProfileId);
-            return new InstallationPaths(
-                Path.Combine(versionFolder, parameters.ProfileId + MinecraftLayout.JsonExtension),
-                Path.Combine(parameters.InstancePath, MinecraftLayout.LibrariesDirectory),
-                Path.Combine(versionFolder, MinecraftLayout.NativesDirectory),
-                Path.Combine(parameters.InstancePath, MinecraftLayout.AssetsDirectory));
-        }
-
-        private static async Task<JsonElement> LoadProfileAsync(string jsonPath)
-        {
-            RequireFile(jsonPath);
-            using var json = JsonDocument.Parse(await File.ReadAllTextAsync(jsonPath));
-            // Копия остаётся доступной после освобождения JsonDocument.
-            return json.RootElement.Clone();
-        }
-
-        private static string ValidateProfile(JsonElement profile)
-        {
-            if (profile.TryGetProperty("inheritsFrom", out _))
-                throw new InvalidDataException("Профиль содержит inheritsFrom. Сначала объедините его с родительским профилем при установке.");
-            if (!profile.TryGetProperty("arguments", out _) && !profile.TryGetProperty("minecraftArguments", out _))
-                throw new InvalidDataException("В профиле нет JVM/game arguments или minecraftArguments.");
-            string mainClass = profile.GetProperty("mainClass").GetString()
-                ?? throw new InvalidDataException("В профиле отсутствует mainClass.");
-            return mainClass;
-        }
-
-        private static string ValidateInstallation(JsonElement profile, InstallationPaths paths)
-        {
-            if (!Directory.Exists(paths.Natives))
-                throw new DirectoryNotFoundException("Не найдены распакованные natives: " + paths.Natives);
-            string assetIndex = profile.GetProperty("assetIndex").GetProperty("id").GetString()
-                ?? throw new InvalidDataException("Отсутствует assetIndex.id.");
-            RequireFile(Path.Combine(paths.Assets, MinecraftLayout.AssetIndexesDirectory, assetIndex + MinecraftLayout.JsonExtension));
-            return assetIndex;
-        }
-
-        private static string BuildClasspath(JsonElement profile, string librariesDirectory)
-        {
-            var classpath = new List<string>();
-            foreach (JsonElement library in profile.GetProperty("libraries").EnumerateArray())
+            var startInfo = new ProcessStartInfo
             {
-                if (!Allowed(library)) continue;
-                // NeoForge сам загружает игровые client/universal/extra JAR.
-                // Их нельзя добавлять в bootstrap classpath вместе с ванильным JAR.
-                if (library.TryGetProperty("downloadOnly", out var downloadOnly) && downloadOnly.GetBoolean())
-                    continue;
-                string path = LibraryPath(librariesDirectory, library);
-                RequireFile(path);
-                classpath.Add(path);
-            }
-            if (profile.TryGetProperty("downloads", out JsonElement downloads) &&
-                downloads.TryGetProperty("client", out JsonElement client))
-            {
-                string profileId = profile.GetProperty("id").GetString()
-                    ?? throw new InvalidDataException("В профиле отсутствует id.");
-                string clientJar = Path.Combine(Path.GetDirectoryName(librariesDirectory)!,
-                    MinecraftLayout.VersionsDirectory, profileId, profileId + MinecraftLayout.JarExtension);
-                RequireFile(clientJar);
-                classpath.Add(clientJar);
-            }
-            return string.Join(Path.PathSeparator, classpath.Distinct());
+                FileName = javaPath,
+                WorkingDirectory = installationPath,
+                UseShellExecute = false
+            };
+
+            AddJvmArguments(startInfo, root, variables);
+            AddGameArguments(startInfo, root, variables, mainClass);
+
+            if (Process.Start(startInfo) is null)
+                throw new InvalidOperationException("Не удалось запустить игру.");
+
+            return Task.CompletedTask;
         }
 
-        private static Dictionary<string, string> CreateVariables(
-            LaunchParameters parameters, InstallationPaths paths, string assetIndex, string classpath) => new()
+        private static void AddJvmArguments(ProcessStartInfo startInfo, JsonElement profile, Dictionary<string, string> variables)
         {
-            ["classpath"] = classpath,
-            ["classpath_separator"] = Path.PathSeparator.ToString(),
-            ["library_directory"] = paths.Libraries,
-            ["natives_directory"] = paths.Natives,
-            ["launcher_name"] = MinecraftLaunchVariables.LauncherName,
-            ["launcher_version"] = MinecraftLaunchVariables.LauncherVersion,
-            ["version_name"] = parameters.ProfileId,
-            ["game_directory"] = parameters.InstancePath,
-            ["assets_root"] = paths.Assets,
-            ["assets_index_name"] = assetIndex,
-            ["auth_player_name"] = parameters.Nickname,
-            ["auth_uuid"] = OfflineUuid(parameters.Nickname),
-            ["auth_access_token"] = MinecraftLaunchVariables.OfflineAccessToken,
-            ["clientid"] = MinecraftLaunchVariables.ClientId,
-            ["auth_xuid"] = MinecraftLaunchVariables.OfflineXuid,
-            ["user_type"] = MinecraftLaunchVariables.OfflineUserType,
-            ["user_properties"] = MinecraftLaunchVariables.OfflineUserProperties,
-            ["version_type"] = MinecraftLaunchVariables.VersionType
-        };
-
-        /// <summary>Читает JVM- и игровые аргументы из JSON и подставляет параметры выбранной сборки.</summary>
-        private static List<string> BuildArguments(
-            JsonElement profile, string mainClass, int memoryGb, Dictionary<string, string> variables)
-        {
-            var arguments = new List<string>();
-            JsonElement launchArguments = default;
-            if (profile.TryGetProperty("arguments", out launchArguments) &&
-                launchArguments.TryGetProperty("jvm", out JsonElement jvmArguments))
-                AppendArguments(jvmArguments, arguments, variables);
-            if (!arguments.Any(argument => argument.StartsWith("-Xms", StringComparison.OrdinalIgnoreCase)))
-                arguments.Add($"-Xms{LaunchDefaults.InitialMemoryGb}G");
-            if (!arguments.Any(argument => argument.StartsWith("-Xmx", StringComparison.OrdinalIgnoreCase)))
-                arguments.Add($"-Xmx{memoryGb}G");
-            if (!arguments.Contains("-cp") && !arguments.Contains("-classpath"))
+            if (profile.TryGetProperty("arguments", out JsonElement arguments) &&
+                arguments.TryGetProperty("jvm", out JsonElement jvmArguments) &&
+                jvmArguments.ValueKind == JsonValueKind.Array)
             {
-                arguments.Add("-cp");
-                arguments.Add(variables["classpath"]);
+                foreach (JsonElement argument in jvmArguments.EnumerateArray())
+                {
+                    if (IsAllowedByRules(argument, variables) && argument.TryGetProperty("value", out JsonElement value))
+                        AddArgumentValue(startInfo, value, variables);
+                }
             }
-            arguments.Add(mainClass);
-            if (launchArguments.ValueKind == JsonValueKind.Object && launchArguments.TryGetProperty("game", out JsonElement gameArguments))
-                AppendArguments(gameArguments, arguments, variables);
-            else if (profile.TryGetProperty("minecraftArguments", out JsonElement legacyArguments))
-                AppendLegacyArguments(legacyArguments.GetString() ?? string.Empty, arguments, variables);
             else
-                throw new InvalidDataException("В профиле отсутствуют arguments.game и minecraftArguments.");
-            return arguments;
-        }
-
-        private static void AppendLegacyArguments(string template, List<string> target, Dictionary<string, string> variables)
-        {
-            foreach (Match match in Regex.Matches(template, "\\\"(?<quoted>[^\\\"]*)\\\"|(?<plain>[^\\s]+)"))
             {
-                string argument = match.Groups["quoted"].Success
-                    ? match.Groups["quoted"].Value : match.Groups["plain"].Value;
-                target.Add(ExpandArgument(argument, variables));
+                startInfo.ArgumentList.Add("-Djava.library.path=" + variables["natives_directory"]);
+                startInfo.ArgumentList.Add("-cp");
+                startInfo.ArgumentList.Add(variables["classpath"]);
+            }
+
+            if (!startInfo.ArgumentList.Any(argument => argument == "-cp" || argument == "-classpath"))
+            {
+                startInfo.ArgumentList.Add("-cp");
+                startInfo.ArgumentList.Add(variables["classpath"]);
+            }
+
+            if (profile.TryGetProperty("logging", out JsonElement logging) &&
+                logging.TryGetProperty("client", out JsonElement clientLogging) &&
+                clientLogging.TryGetProperty("argument", out JsonElement loggingArgument))
+            {
+                string argument = ReplaceVariables(loggingArgument.GetString() ?? string.Empty, variables);
+                if (!string.IsNullOrWhiteSpace(argument) && !argument.Contains("${", StringComparison.Ordinal))
+                    startInfo.ArgumentList.Add(argument);
             }
         }
 
-        private static int GetRequiredJavaVersion(JsonElement profile)
+        private static void AddGameArguments(
+            ProcessStartInfo startInfo,
+            JsonElement profile,
+            Dictionary<string, string> variables,
+            string mainClass)
         {
-            if (profile.TryGetProperty("javaVersion", out JsonElement javaVersion) &&
-                javaVersion.TryGetProperty("majorVersion", out JsonElement majorVersion) &&
-                majorVersion.TryGetInt32(out int parsedVersion) && parsedVersion > 0)
-                return parsedVersion;
-            return JavaRuntimeDefaults.DefaultMajorVersion;
-        }
+            startInfo.ArgumentList.Add(mainClass);
 
-        private static string? FindOnPath(string executableName)
-        {
-            string? path = Environment.GetEnvironmentVariable("PATH");
-            if (string.IsNullOrWhiteSpace(path)) return null;
-            foreach (string directory in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            if (profile.TryGetProperty("arguments", out JsonElement arguments) &&
+                arguments.TryGetProperty("game", out JsonElement gameArguments) &&
+                gameArguments.ValueKind == JsonValueKind.Array)
             {
-                string candidate = Path.Combine(directory.Trim('"'), executableName);
-                if (File.Exists(candidate)) return candidate;
+                foreach (JsonElement argument in gameArguments.EnumerateArray())
+                {
+                    if (IsAllowedByRules(argument, variables) && argument.TryGetProperty("value", out JsonElement value))
+                        AddArgumentValue(startInfo, value, variables);
+                }
+
+                return;
             }
-            return null;
-        }
 
-        /// <summary>Создаёт лог запуска и временный @argfile для обхода ограничения длины командной строки.</summary>
-        private static async Task<(string LogPath, string ArgumentsPath)> WriteLaunchFilesAsync(
-            string java, LaunchParameters parameters, IEnumerable<string> arguments)
-        {
-            string logDirectory = Path.Combine(AppContext.BaseDirectory, LaunchDiagnostics.DirectoryName);
-            Directory.CreateDirectory(logDirectory);
-            string fileName = LaunchDiagnostics.FilePrefix + DateTime.Now.ToString(LaunchDiagnostics.TimestampFormat);
-            string logPath = Path.Combine(logDirectory, fileName + LaunchDiagnostics.LogExtension);
-            string argsPath = Path.Combine(logDirectory, fileName + LaunchDiagnostics.ArgumentsExtension);
-            await File.WriteAllLinesAsync(argsPath, arguments.Select(QuoteJavaArgument), new UTF8Encoding(false));
-            await File.WriteAllTextAsync(logPath,
-                $"Java: {java}{Environment.NewLine}Game directory: {parameters.InstancePath}{Environment.NewLine}" +
-                $"Profile: {parameters.ProfileId}; RAM: {parameters.MemoryGb} GB; nickname: {parameters.Nickname}{Environment.NewLine}");
-            return (logPath, argsPath);
-        }
-
-        private static ProcessStartInfo CreateJavaStartInfo(string java) => new(java)
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
-        };
-
-        private static Process StartGame(string java, string folder, string argsPath)
-        {
-            ProcessStartInfo startInfo = CreateJavaStartInfo(java);
-            startInfo.WorkingDirectory = folder;
-            startInfo.ArgumentList.Add("@" + argsPath);
-            try
+            if (profile.TryGetProperty("minecraftArguments", out JsonElement legacyArguments))
             {
-                return Process.Start(startInfo) ?? throw new InvalidOperationException("Java не запущена.");
-            }
-            catch
-            {
-                File.Delete(argsPath);
-                throw;
+                foreach (string argument in (legacyArguments.GetString() ?? string.Empty)
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    startInfo.ArgumentList.Add(ReplaceVariables(argument, variables));
+                }
             }
         }
 
-        private static async Task CheckEarlyExitAsync(Process game, Task logTask, string logPath)
+        private static string BuildClassPath(JsonElement profile, string librariesPath, string gamePath)
         {
-            Task exit = game.WaitForExitAsync();
-            if (await Task.WhenAny(exit, Task.Delay(LaunchDiagnostics.EarlyExitObservationPeriod)) == exit)
+            var classPath = new List<string>();
+            if (profile.TryGetProperty("libraries", out JsonElement libraries) && libraries.ValueKind == JsonValueKind.Array)
             {
-                await logTask;
-                throw new InvalidOperationException($"Minecraft завершился (код {game.ExitCode}). Лог: {logPath}");
+                foreach (JsonElement library in libraries.EnumerateArray())
+                {
+                    if (!IsAllowedByRules(library, new Dictionary<string, string>()) ||
+                        library.TryGetProperty("natives", out _))
+                        continue;
+
+                    string? artifactPath = GetString(library, "downloads", "artifact", "path");
+                    if (artifactPath is null && GetString(library, "name") is string coordinates)
+                        artifactPath = GetMavenPath(coordinates);
+
+                    if (artifactPath is not null)
+                    {
+                        string path = Path.Combine(librariesPath, artifactPath.Replace('/', Path.DirectorySeparatorChar));
+                        if (File.Exists(path))
+                            classPath.Add(path);
+                    }
+                }
             }
+
+            classPath.Add(gamePath);
+            return string.Join(Path.PathSeparator, classPath.Distinct(StringComparer.OrdinalIgnoreCase));
         }
 
-        private static string LibraryPath(string directory, JsonElement library)
+        private static string? GetMavenPath(string coordinates)
         {
-            if (library.TryGetProperty("downloads", out var downloads) &&
-                downloads.TryGetProperty("artifact", out var artifact) &&
-                artifact.TryGetProperty("path", out var path))
-                return Path.Combine(directory, path.GetString()!.Replace('/', Path.DirectorySeparatorChar));
+            string[] parts = coordinates.Split(':');
+            if (parts.Length < 3)
+                return null;
 
-            string coordinate = library.GetProperty("name").GetString()!;
-            string[] parts = coordinate.Split(':');
-            if (parts.Length is < 3 or > 4)
-                throw new InvalidDataException("Неизвестный формат библиотеки: " + coordinate);
-            // Maven-координаты имеют формат group:artifact:version[:classifier].
-            string group = parts[0];
-            string artifactName = parts[1];
+            string groupPath = parts[0].Replace('.', '/');
+            string artifact = parts[1];
             string version = parts[2];
-            string classifierSuffix = parts.Length == 4 ? "-" + parts[3] : string.Empty;
-            string filename = artifactName + "-" + version + classifierSuffix + MinecraftLayout.JarExtension;
-            return Path.Combine(directory, group.Replace('.', Path.DirectorySeparatorChar), artifactName, version, filename);
+            string classifier = parts.Length > 3 ? "-" + parts[3] : string.Empty;
+            return $"{groupPath}/{artifact}/{version}/{artifact}-{version}{classifier}.jar";
         }
 
-        private static bool Allowed(JsonElement element)
+        private static bool IsAllowedByRules(JsonElement element, IReadOnlyDictionary<string, string> variables)
         {
-            if (!element.TryGetProperty("rules", out var rules)) return true;
+            if (!element.TryGetProperty("rules", out JsonElement rules) || rules.ValueKind != JsonValueKind.Array)
+                return true;
+
             bool allowed = false;
             foreach (JsonElement rule in rules.EnumerateArray())
             {
-                if (!MatchesRule(rule)) continue;
-                allowed = rule.GetProperty("action").GetString() == "allow";
+                if (!RuleMatches(rule, variables))
+                    continue;
+
+                allowed = GetString(rule, "action") == "allow";
             }
+
             return allowed;
         }
 
-        private static bool MatchesRule(JsonElement rule)
+        private static bool RuleMatches(JsonElement rule, IReadOnlyDictionary<string, string> variables)
         {
-            if (rule.TryGetProperty("os", out var os))
+            if (rule.TryGetProperty("os", out JsonElement os))
             {
-                if (os.TryGetProperty("name", out var name) && name.GetString() != JavaRuntimeDefaults.WindowsOsName) return false;
-                if (os.TryGetProperty("arch", out var arch) &&
-                    arch.GetString() != JavaRuntimeDefaults.X64Architecture && arch.GetString() != JavaRuntimeDefaults.X64ArchitectureAlias) return false;
-                if (os.TryGetProperty("version", out var version) &&
-                    !Regex.IsMatch(Environment.OSVersion.Version.ToString(), version.GetString()!)) return false;
-            }
-            // Для обычного запуска demo/quickPlay/customResolution выключены.
-            // Feature flags are disabled unless the launcher explicitly supplies a value.
-            return !rule.TryGetProperty("features", out var features) ||
-                features.EnumerateObject().All(feature => !feature.Value.GetBoolean());
-        }
+                string currentOs = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "windows" :
+                    RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "osx" : "linux";
+                string? ruleOs = GetString(os, "name");
+                if (ruleOs is not null && ruleOs != currentOs)
+                    return false;
 
-        private static void AppendArguments(JsonElement array, List<string> target, Dictionary<string, string> variables)
-        {
-            foreach (JsonElement item in array.EnumerateArray())
-            {
-                if (item.ValueKind == JsonValueKind.Object && !Allowed(item)) continue;
-                JsonElement value = item.ValueKind == JsonValueKind.String ? item : item.GetProperty("value");
-                if (value.ValueKind == JsonValueKind.Array)
+                string? arch = GetString(os, "arch");
+                string currentArch = RuntimeInformation.ProcessArchitecture switch
                 {
-                    foreach (JsonElement part in value.EnumerateArray())
-                        target.Add(ExpandArgument(part.GetString()!, variables));
+                    Architecture.X64 => "x86_64",
+                    Architecture.Arm64 => "aarch64",
+                    Architecture.X86 => "x86",
+                    _ => RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()
+                };
+                if (arch is not null && !Regex.IsMatch(currentArch, arch))
+                    return false;
+            }
+
+            if (rule.TryGetProperty("features", out JsonElement features))
+            {
+                foreach (JsonProperty feature in features.EnumerateObject())
+                {
+                    if (!variables.TryGetValue(feature.Name, out string? value) ||
+                        !bool.TryParse(value, out bool actual) ||
+                        feature.Value.GetBoolean() != actual)
+                        return false;
                 }
-                else target.Add(ExpandArgument(value.GetString()!, variables));
+            }
+
+            return true;
+        }
+
+        private static void AddArgumentValue(ProcessStartInfo startInfo, JsonElement value, Dictionary<string, string> variables)
+        {
+            if (value.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement item in value.EnumerateArray())
+                    AddArgumentValue(startInfo, item, variables);
+            }
+            else if (value.ValueKind == JsonValueKind.String)
+            {
+                startInfo.ArgumentList.Add(ReplaceVariables(value.GetString() ?? string.Empty, variables));
             }
         }
 
-        /// <summary>Подставляет значения переменных вида ${name} из JSON-профиля.</summary>
-        private static string ExpandArgument(string argument, Dictionary<string, string> variables) =>
-            Regex.Replace(argument, @"\$\{(?<name>[^}]+)\}", match =>
-                variables.TryGetValue(match.Groups["name"].Value, out string? value) ? value :
-                throw new InvalidDataException("Неизвестный параметр JSON: " + match.Value));
-
-        private static async Task<string> FindJavaAsync(string folder, int requiredJavaVersion)
+        private static string ReplaceVariables(string argument, IReadOnlyDictionary<string, string> variables)
         {
-            IEnumerable<string> candidates = JavaRuntimeDefaults.RelativeExecutablePaths.Select(path => Path.Combine(folder, path));
-            foreach (string candidate in candidates.Where(File.Exists))
-            {
-                if (await IsCompatibleJavaAsync(candidate, requiredJavaVersion)) return candidate;
-            }
-            string? javaOnPath = FindOnPath("java.exe");
-            if (javaOnPath != null && await IsCompatibleJavaAsync(javaOnPath, requiredJavaVersion)) return javaOnPath;
-            throw new FileNotFoundException($"Не найдена рабочая Java {requiredJavaVersion} x{JavaRuntimeDefaults.RequiredBitness} в runtime сборки или PATH.");
+            return Regex.Replace(argument, @"\$\{([^}]+)\}", match =>
+                variables.TryGetValue(match.Groups[1].Value, out string? value) ? value : match.Value);
         }
 
-        private static async Task<bool> IsCompatibleJavaAsync(string java, int requiredJavaVersion)
+        private static string GetPlayerName()
         {
-            ProcessStartInfo info = CreateJavaStartInfo(java);
-            info.ArgumentList.Add("-XshowSettings:properties");
-            info.ArgumentList.Add("-version");
-            using var process = Process.Start(info) ?? throw new InvalidOperationException("Не удалось проверить Java.");
-            Task<string> stderr = process.StandardError.ReadToEndAsync();
-            Task<string> stdout = process.StandardOutput.ReadToEndAsync();
-            using var timeout = new CancellationTokenSource(JavaRuntimeDefaults.ProbeTimeout);
-            try
-            {
-                await process.WaitForExitAsync(timeout.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                process.Kill(true);
-                await process.WaitForExitAsync();
-                throw new TimeoutException("Java не ответила на проверку версии.");
-            }
-            string output = await stderr + await stdout;
-            return process.ExitCode == 0 &&
-                Regex.IsMatch(output, $@"java.specification.version\s*=\s*{requiredJavaVersion}\s") &&
-                Regex.IsMatch(output, $@"sun.arch.data.model\s*=\s*{JavaRuntimeDefaults.RequiredBitness}\s");
+            string candidate = Environment.UserName;
+            candidate = InvalidPathCharacters.Replace(candidate, "_");
+            candidate = new string(candidate.Where(character => char.IsAsciiLetterOrDigit(character) || character == '_').Take(16).ToArray());
+            return string.IsNullOrWhiteSpace(candidate) ? DefaultPlayerName : candidate;
         }
 
-        /// <summary>Вычисляет UUID v3 (MD5) с вариантом RFC 4122 по алгоритму offline-профилей Minecraft.</summary>
-        private static string OfflineUuid(string nickname)
+        private static string GetOfflineUuid(string playerName)
         {
-            byte[] hash = MD5.HashData(Encoding.UTF8.GetBytes(MinecraftLaunchVariables.OfflineUuidPrefix + nickname));
-            // RFC 4122: старшие 4 бита байта 6 — версия 3, старшие 2 бита байта 8 — вариант 10.
+            byte[] hash = MD5.HashData(Encoding.UTF8.GetBytes(OfflinePlayerPrefix + playerName));
             hash[6] = (byte)((hash[6] & 0x0f) | 0x30);
             hash[8] = (byte)((hash[8] & 0x3f) | 0x80);
             string hex = Convert.ToHexString(hash).ToLowerInvariant();
-            return $"{hex[..8]}-{hex[8..12]}-{hex[12..16]}-{hex[16..20]}-{hex[20..32]}";
+            return $"{hex[..8]}-{hex[8..12]}-{hex[12..16]}-{hex[16..20]}-{hex[20..]}";
         }
 
-        private static string QuoteJavaArgument(string argument) =>
-            "\"" + argument.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "\\r").Replace("\n", "\\n") + "\"";
-
-        private static void RequireFile(string path)
+        private static string? GetString(JsonElement element, params string[] propertyNames)
         {
-            if (!File.Exists(path)) throw new FileNotFoundException("Отсутствует файл сборки: " + path, path);
+            foreach (string propertyName in propertyNames)
+            {
+                if (element.ValueKind != JsonValueKind.Object || !element.TryGetProperty(propertyName, out element))
+                    return null;
+            }
+
+            return element.ValueKind == JsonValueKind.String ? element.GetString() : null;
         }
 
-        private static async Task CaptureOutput(Process game, string path, string argsPath)
+        private static string GetJavaPath(JsonElement profile)
         {
-            using var writer = new StreamWriter(path, append: true) { AutoFlush = true };
-            using var gate = new SemaphoreSlim(1, 1);
-            try
+            string runtimeComponent = GetString(profile, "javaVersion", "component")
+                ?? throw new InvalidDataException("В профиле не указан компонент Java runtime.");
+            string operatingSystem = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "windows" :
+                RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "mac-os" : "linux";
+            string architecture = RuntimeInformation.ProcessArchitecture switch
             {
-                await Task.WhenAll(
-                    PumpOutputAsync(game.StandardOutput, writer, gate, string.Empty),
-                    PumpOutputAsync(game.StandardError, writer, gate, "[stderr] "));
-                await game.WaitForExitAsync();
-                await writer.WriteLineAsync("Exit code: " + game.ExitCode);
-            }
-            finally
-            {
-                File.Delete(argsPath);
-            }
+                Architecture.X64 => "x64",
+                Architecture.Arm64 => "arm64",
+                Architecture.X86 => "x86",
+                _ => throw new PlatformNotSupportedException(
+                    $"Архитектура {RuntimeInformation.ProcessArchitecture} не поддерживается Minecraft runtime.")
+            };
+            string runtimePlatform = $"{operatingSystem}-{architecture}";
+            string executableName = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "java.exe" : "java";
+            string javaPath = Path.Combine(
+                CommonConstants.GetDefaultMinecraftInstallationPath,
+                "runtime", "jre", runtimeComponent, runtimePlatform, runtimeComponent, "bin", executableName);
+
+            if (!File.Exists(javaPath))
+                throw new FileNotFoundException($"Не найден исполняемый файл Java: {javaPath}", javaPath);
+
+            return javaPath;
         }
 
-        private static async Task PumpOutputAsync(StreamReader reader, StreamWriter writer, SemaphoreSlim gate, string prefix)
+        private static string GetGamePath()
         {
-            while (await reader.ReadLineAsync() is { } line)
-            {
-                await gate.WaitAsync();
-                try { await writer.WriteLineAsync(prefix + line); }
-                finally { gate.Release(); }
-            }
+            string metadataPath = CommonConstants.DownloadedAssemblyVersionsFilePath;
+            if (!File.Exists(metadataPath))
+                throw new FileNotFoundException($"Не найдены метаданные установленной сборки: {metadataPath}", metadataPath);
+
+            using JsonDocument metadata = JsonDocument.Parse(File.ReadAllText(metadataPath));
+            string profileId = GetString(metadata.RootElement, "ProfileId")
+                ?? throw new InvalidDataException($"В метаданных сборки не указан ProfileId: {metadataPath}");
+            if (profileId is "." or ".." || Path.GetFileName(profileId) != profileId)
+                throw new InvalidDataException($"Некорректный ProfileId в метаданных сборки: {profileId}");
+            string gamePath = Path.Combine(CommonConstants.GetDefaultMinecraftInstallationPath,
+                "versions", profileId, $"{profileId}.jar");
+
+            if (!File.Exists(gamePath))
+                throw new FileNotFoundException($"Не найден файл игры: {gamePath}", gamePath);
+
+            string profilePath = Path.ChangeExtension(gamePath, ".json");
+            if (!File.Exists(profilePath))
+                throw new FileNotFoundException($"Не найден JSON профиль игры: {profilePath}", profilePath);
+
+            return gamePath;
         }
     }
 }
