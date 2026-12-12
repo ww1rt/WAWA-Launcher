@@ -9,7 +9,9 @@
         <Color x:Key="Color.SemiDark">#9e97bf</Color>
         <Color x:Key="Color.Dark">#655B94</Color>
         <Color x:Key="Color.Darkest">#222133</Color>
-        <!-- Базовые цвета -->
+        
+        
+        <!-- Базовые цвета ВСЕ ЧТО НИЖЕ НЕ ИСПОЛЬЗУЕТСЯ, НЕ СЧИТАЯ КИСТЕЙ. -->
         <Color x:Key="Color.Background">#14161B</Color>
         <Color x:Key="Color.Surface">#C4DDFF</Color>
         <Color x:Key="Color.SurfaceRaised">#252932</Color>
@@ -44,6 +46,8 @@
         <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
         <SolidColorBrush x:Key="Brush.CounterAccent" Color="{StaticResource Color.CounterAccent}" />
 
+        <!--Кисти, которые реально используются.-->
+        
         <SolidColorBrush x:Key="ProgressBarBrush.Background" Color="#C4DDFF" Opacity="12"/>
         <SolidColorBrush x:Key="ProgressBarBrush.IndicatorBackground" Color="#FFFFFF" Opacity="35"/>
 
@@ -101,6 +105,5 @@
         
         <SolidColorBrush x:Key="ComboboxItemBrush.Background.Selected.Pressed" Color="{StaticResource Color.Dark}"/>
         <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Selected.Pressed" Color="{StaticResource Color.DarkBasic}"/>
-
     </Styles.Resources>
 </Styles>
