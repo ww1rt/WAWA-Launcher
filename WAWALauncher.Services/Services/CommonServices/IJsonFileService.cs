@@ -1,4 +1,4 @@
-﻿namespace WAWALauncher.Services.Services
+﻿namespace WAWALauncher.Services.Services.CommonServices
 {
     public interface IJsonFileService
     {
