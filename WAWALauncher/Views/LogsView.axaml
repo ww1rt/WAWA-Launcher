@@ -16,6 +16,6 @@
 
           <ListBox Grid.Row="1" ItemsSource="{Binding Lines}"></ListBox>
 
-          <Button Grid.Row="2" Content="Open logs folder" Command="{Binding OpenLogsFolderCommand}"></Button>
+          <Button Classes="secondary" Grid.Row="2" Content="Open logs folder" Command="{Binding OpenLogsFolderCommand}"></Button>
   </Grid>
 </UserControl>
