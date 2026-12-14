@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using MinecraftLaunch.Launch;
 using WAWALauncher.Infrastructure;
 using WAWALauncher.Services;
 using WAWALauncher.Services.Services;
@@ -21,6 +22,7 @@ namespace WAWALauncher.Extensions
 
         public static void AddServices(this IServiceCollection services)
         {
+            services.AddSingleton<MinecraftRunner>();
             services.AddTransient<ILauncherService, LauncherService>();
             services.AddTransient<IAssetsManagerService, AssetsManagerService>();
             services.AddTransient<IJsonFileService, JsonFileService>();

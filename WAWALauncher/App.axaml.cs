@@ -13,6 +13,7 @@ using Serilog;
 using WAWALauncher.Infrastructure;
 using System;
 using System.IO;
+using MinecraftLaunch;
 using WAWALauncher.Infrastructure.Logging;
 
 namespace WAWALauncher
@@ -34,6 +35,16 @@ namespace WAWALauncher
                 .WriteTo.File(
                     Path.Combine(CommonConstants.LauncherSpecialFilesPath, $"log-{DateTime.UtcNow.ToString("yyMMdd-HHmmss")}.log"))
                 .CreateLogger();
+
+            InitializeHelper.Initialize(settings =>
+            {
+                settings.MaxThread = 256;
+                settings.MaxFragment = 128;
+                settings.MaxRetryCount = 4;
+                settings.IsEnableMirror = false;
+                settings.IsEnableFragment = false;
+                settings.UserAgent = "WAWALauncher/1.0";
+            });
 
             Log.Information("Initialization");
             Log.Information("Initialization of service collection");

@@ -4,10 +4,17 @@ namespace WAWALauncher.Infrastructure;
 
 public static class SystemInformationProvider
 {
-    public static long ResolveTotalRamMb()
+    public static long ResolveTotalRamGb()
     {
-        var memory = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
-
-        
+        return GC.GetGCMemoryInfo()
+            .TotalAvailableMemoryBytes
+            .BytesAs(MemorySizePrefix.Gigabytes);
     }
+    
+    public static string GetOsVersion()
+    {
+        return Environment.OSVersion.VersionString;
+    }
+
+    
 }

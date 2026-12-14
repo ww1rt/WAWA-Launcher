@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text;
 
-namespace WAWALauncher.Services
+namespace WAWALauncher.Infrastructure
 {
     public static class Utilities
     {
@@ -35,6 +32,26 @@ namespace WAWALauncher.Services
             }
 
             Process.Start(startInfo);
+        }
+
+        /// <summary>
+        /// Coverts the given amount of bytes to the same amount with given prefix
+        /// </summary>
+        /// <param name="value">Value.</param>
+        /// <param name="prefix">Prefix.</param>
+        /// <returns>Same amount but denominated to prefix.</returns>
+        public static long BytesAs(this long value, MemorySizePrefix prefix)
+        {
+            //TODO: make this method stronger
+            // because this implementation can return bad values in cases when amount less than prefix weight. 
+            if (prefix == MemorySizePrefix.Bytes) return value;
+            
+            long result = value;
+            for (int i = 0; i <= (int)prefix; i++)
+            {
+                result /= 1024;
+            }
+            return result;
         }
     }
 }
