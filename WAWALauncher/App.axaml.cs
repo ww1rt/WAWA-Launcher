@@ -44,6 +44,7 @@ namespace WAWALauncher
                 settings.IsEnableMirror = false;
                 settings.IsEnableFragment = false;
                 settings.UserAgent = "WAWALauncher/1.0";
+                
             });
 
             Log.Information("Initialization");

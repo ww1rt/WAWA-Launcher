@@ -9,7 +9,7 @@ using WAWALauncher.Infrastructure;
 namespace WAWALauncher.Services.Services
 {
     /// <summary>Формирует параметры из JSON профиля установленной сборки и запускает игру.</summary>
-    public sealed class LauncherService : ILauncherService
+    public sealed class LauncherService
     {
         private const string DefaultPlayerName = "Player";
         private const string OfflinePlayerPrefix = "OfflinePlayer:";

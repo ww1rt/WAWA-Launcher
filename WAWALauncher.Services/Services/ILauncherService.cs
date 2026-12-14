@@ -3,5 +3,6 @@
     public interface ILauncherService
     {
         Task LaunchGame();
+        Task Initialize();
     }
 }

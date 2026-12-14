@@ -16,7 +16,7 @@ namespace WAWALauncher.ViewModels
     {
         private readonly ILauncherService _launcherService;
         private readonly IAssetsManagerService _assetsManagerService;
-
+        
         private readonly LogsViewModel _logsPageViewModel;
 
         private UpdatePlanEntity _updatePlan;
@@ -57,7 +57,7 @@ namespace WAWALauncher.ViewModels
                 IsLaunching = true;
                 StatusText = "Запуск игры...";
 
-                await _launcherService.LaunchGame();
+                await _launcherService.Initialize();
 
                 StatusText = "Игра запущена";
             }

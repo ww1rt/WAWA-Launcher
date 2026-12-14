@@ -22,8 +22,8 @@ namespace WAWALauncher.Extensions
 
         public static void AddServices(this IServiceCollection services)
         {
-            services.AddSingleton<MinecraftRunner>();
-            services.AddTransient<ILauncherService, LauncherService>();
+            
+            services.AddSingleton<ILauncherService, LauncherServiceV2>();
             services.AddTransient<IAssetsManagerService, AssetsManagerService>();
             services.AddTransient<IJsonFileService, JsonFileService>();
             services.AddTransient<IInstallationService, InstallationService>();
