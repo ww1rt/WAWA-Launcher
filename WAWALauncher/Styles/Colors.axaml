@@ -5,8 +5,10 @@
         <!-- Базовая палитра -->
         <Color x:Key="Color.Light">#FFFFFF</Color>
         <Color x:Key="Color.Basic">#E4E4F6</Color>
+        <!-- ncn -->
         <Color x:Key="Color.DarkBasic">#c4c0d8</Color>
         <Color x:Key="Color.SemiDark">#9e97bf</Color>
+        <!-- Базовая палитра-->
         <Color x:Key="Color.Dark">#655B94</Color>
         <Color x:Key="Color.Darkest">#222133</Color>
         
@@ -81,29 +83,29 @@
         
         <SolidColorBrush x:Key="ComboboxBrush.Background.Disabled" Color="{StaticResource Color.Darkest}"/>
         <SolidColorBrush x:Key="ComboboxBrush.Foreground.Disabled" Color="{StaticResource Color.Dark}"/>
-        
+         <!-- tst -->
         <SolidColorBrush x:Key="ComboboxItemBrush.Background" Color="{StaticResource Color.Basic}"/>
         <SolidColorBrush x:Key="ComboboxItemBrush.Foreground" Color="{StaticResource Color.Darkest}"/>
         
         <SolidColorBrush x:Key="ComboboxItemBrush.Background.Disabled" Color="{StaticResource Color.Light}"/>
-        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Disabled" Color="{StaticResource Color.DarkBasic}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Disabled" Color="{StaticResource Color.Basic}"/>
+        <!-- tst -->
+        <SolidColorBrush x:Key="ComboboxItemBrush.Background.Disabled.Selected" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Disabled.Selected" Color="{StaticResource Color.Darkest}"/>
         
-        <SolidColorBrush x:Key="ComboboxItemBrush.Background.Disabled.Selected" Color="{StaticResource Color.Basic}"/>
-        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Disabled.Selected" Color="{StaticResource Color.SemiDark}"/>
-        
-        <SolidColorBrush x:Key="ComboboxItemBrush.Background.PtrOver" Color="{StaticResource Color.DarkBasic}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Background.PtrOver" Color="{StaticResource Color.Light}"/>
         <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.PtrOver" Color="{StaticResource Color.Darkest}"/>
         
         <SolidColorBrush x:Key="ComboboxItemBrush.Background.Pressed" Color="{StaticResource Color.Dark}"/>
         <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Pressed" Color="{StaticResource Color.Basic}"/>
         
-        <SolidColorBrush x:Key="ComboboxItemBrush.Background.Selected" Color="{StaticResource Color.Light}"/>
-        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Selected" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Background.Selected" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Selected" Color="{StaticResource Color.Basic}"/>
         
-        <SolidColorBrush x:Key="ComboboxItemBrush.Background.Selected.PtrOver" Color="{StaticResource Color.SemiDark}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Background.Selected.PtrOver" Color="{StaticResource Color.Dark}"/>
         <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Selected.PtrOver" Color="{StaticResource Color.Basic}"/>
         
-        <SolidColorBrush x:Key="ComboboxItemBrush.Background.Selected.Pressed" Color="{StaticResource Color.Dark}"/>
-        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Selected.Pressed" Color="{StaticResource Color.DarkBasic}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Background.Selected.Pressed" Color="{StaticResource Color.Darkest}"/>
+        <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Selected.Pressed" Color="{StaticResource Color.Basic}"/>
     </Styles.Resources>
 </Styles>
