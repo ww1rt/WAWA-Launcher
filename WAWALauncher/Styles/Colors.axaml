@@ -107,5 +107,36 @@
         
         <SolidColorBrush x:Key="ComboboxItemBrush.Background.Selected.Pressed" Color="{StaticResource Color.Darkest}"/>
         <SolidColorBrush x:Key="ComboboxItemBrush.Foreground.Selected.Pressed" Color="{StaticResource Color.Basic}"/>
+        <!-- moi crinje-->
+        <SolidColorBrush x:Key="ListBoxitemBrush.Background" Color="{StaticResource Color.Basic}"/>
+        <SolidColorBrush x:Key="ListBoxitemBrush.Foreground" Color="{StaticResource Color.Basic}"/>
+
+        <SolidColorBrush x:Key="ListBoxitemBrush.Background.Disabled" Color="{StaticResource Color.Light}"/>
+        <SolidColorBrush x:Key="ListBoxitemBrush.Foreground.Disabled" Color="{StaticResource Color.Basic}"/>
+
+        <SolidColorBrush x:Key="ListBoxitemBrush.Background.Disabled.Selected" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="ListBoxitemBrush.Foreground.Disabled.Selected" Color="{StaticResource Color.Darkest}"/>
+        
+        <SolidColorBrush x:Key="ListBoxitemBrush.Background.PtrOver" Color="{StaticResource Color.Light}"/>
+        <SolidColorBrush x:Key="ListBoxitemBrush.Foreground.PtrOver" Color="{StaticResource Color.Darkest}"/>
+        
+        <SolidColorBrush x:Key="ListBoxitemBrush.Background.Pressed" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="ListBoxitemBrush.Foreground.Pressed" Color="{StaticResource Color.Basic}"/>
+        
+        <SolidColorBrush x:Key="ListBoxitemBrush.Background.Selected" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="ListBoxitemBrush.Foreground.Selected" Color="{StaticResource Color.Basic}"/>
+        
+        <SolidColorBrush x:Key="ListBoxitemBrush.Background.Selected.PtrOver" Color="{StaticResource Color.Dark}"/>
+        <SolidColorBrush x:Key="ListBoxitemBrush.Foreground.Selected.PtrOver" Color="{StaticResource Color.Basic}"/>
+        
+        <SolidColorBrush x:Key="ListBoxitemBrush.Background.Selected.Pressed" Color="{StaticResource Color.Darkest}"/>
+        <SolidColorBrush x:Key="ListBoxitemBrush.Foreground.Selected.Pressed" Color="{StaticResource Color.Basic}"/>
+
+        <SolidColorBrush x:Key="ListBoxitemBrush.Background.Selected.Unfocused" Color="{StaticResource Color.Basic}"/>
+        <SolidColorBrush x:Key="ListBoxitemBrush.Foreground.Selected.Unfocused" Color="{StaticResource Color.Darkest}"/>
+        <!-- moi crinje-->
+
+
+       
     </Styles.Resources>
 </Styles>

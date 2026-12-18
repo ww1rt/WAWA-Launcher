@@ -151,18 +151,5 @@
         <Setter Property="Theme" Value="{StaticResource {x:Type ComboBox}}"/>
     </Style>
     <!-- Список (например, логи) -->
-    <Style Selector="ListBox">
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
-    </Style>
 
-    <Style Selector="ListBoxItem">
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
-        <Setter Property="Padding" Value="8,4" />
-    </Style>
-    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
-    </Style>
 </Styles>
