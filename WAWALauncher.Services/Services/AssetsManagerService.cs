@@ -162,7 +162,7 @@ namespace WAWALauncher.Services.Services
             try
             {
                 using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                 await downloader.StartAsync(cts.Token);
+                await downloader.StartAsync(cts.Token);
 
                 if (downloader.Package.Status == DownloadStatus.Failed)
                 {
@@ -176,10 +176,11 @@ namespace WAWALauncher.Services.Services
             }
 
             finally
-            {
+            { 
                 downloader.DownloadProgressChanged -= (sender, e) => 
                 { 
-                    progress?.Report(0); };
+                    progress?.Report(0); 
+                };
             }
         }
     }

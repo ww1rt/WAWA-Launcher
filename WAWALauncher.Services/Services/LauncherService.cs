@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Serilog;
 using WAWALauncher.Infrastructure;
 
 namespace WAWALauncher.Services.Services
@@ -85,6 +86,11 @@ namespace WAWALauncher.Services.Services
             AddJvmArguments(startInfo, root, variables);
             AddGameArguments(startInfo, root, variables, mainClass);
 
+            foreach (var item in startInfo.ArgumentList  )
+            {
+                Log.Debug($"{item}");
+            }
+            
             if (Process.Start(startInfo) is null)
                 throw new InvalidOperationException("Не удалось запустить игру.");
 

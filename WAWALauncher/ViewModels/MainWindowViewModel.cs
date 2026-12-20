@@ -57,8 +57,9 @@ namespace WAWALauncher.ViewModels
                 IsLaunching = true;
                 StatusText = "Запуск игры...";
 
-                await _launcherService.Initialize();
-
+                await _launcherService.Initialize(); 
+                var t = new LauncherService();
+                //await t.LaunchGame();
                 StatusText = "Игра запущена";
             }
 
