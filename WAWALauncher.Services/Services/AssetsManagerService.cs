@@ -57,11 +57,11 @@ namespace WAWALauncher.Services.Services
             });
             await Download(CommonConstants.AssemblyVersionsUrl, CommonConstants.LauncherSpecialFilesPath, CommonConstants.AssemblyVersionsFilename, CreateConfiguration(), innerProgress , ct);
             var assembly = await _jsonFileService.ReadAsync<AssemblyModel>(Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.AssemblyVersionsFilename));
-
+            Log.Debug("assembly manifest was downloaded.");
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
 
             return await CreateUpdatePlan(assembly);
-
+          
         }
 
         /// <summary>
@@ -84,6 +84,7 @@ namespace WAWALauncher.Services.Services
 
             if (!Path.Exists(CommonConstants.LauncherDownloadsPath))
                 Directory.CreateDirectory(CommonConstants.LauncherDownloadsPath);
+            Log.Debug("Downloads directory Created");
 
             foreach (var unit in updatePlan.Units)
             {
@@ -93,36 +94,42 @@ namespace WAWALauncher.Services.Services
                 });
                 await Download(unit.URL, Path.Combine(CommonConstants.LauncherDownloadsPath, updatePlan.AssemblyName), unit.ArchiveFileName, CreateConfiguration(), innerProgress, ct);
             }
-           
+            Log.Information("All Update unit downloaded");
             progress.Report(new AssetManagerStatus(AssetManagerStage.DownloadingComplete, 0));
 
+            Log.Information("Applying update changes");
             progress.Report(new AssetManagerStatus(AssetManagerStage.ApplyingChanges, 0));
 
             await _installationService.Install(updatePlan);
 
             var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
             await _jsonFileService.WriteAsync<AssemblyModel>(downloadedAssemblyVersionsFilename, assembly, ct);
-            
+            Log.Debug("Updated Assembly versions saved");
+
+            Log.Information("Update completed successfully");
             progress.Report(new AssetManagerStatus(AssetManagerStage.StandBy, 100));
 
         }
 
         private async Task<UpdatePlanEntity> CreateUpdatePlan(AssemblyModel assembly)
         {
+            Log.Debug ("Creating update plan");
             var downloadedAssemblyVersionsFilename = Path.Combine(CommonConstants.LauncherSpecialFilesPath, CommonConstants.DownloadedAssemblyVersionsFilename);
 
             var plan = new UpdatePlanEntity(assembly);
 
             if (!File.Exists(downloadedAssemblyVersionsFilename))
             {
+                Log.Information("Update plan calculated: full installation required");
                 return plan;
             }
             else
             {
                 var downloadedAssembly = await _jsonFileService.ReadAsync<AssemblyModel>(downloadedAssemblyVersionsFilename);
-
+                Log.Debug("Loaded downloaded assembly versions");
                 if (downloadedAssembly == assembly)
                 {
+                    Log.Information("Update not required: assembly versions match");
                     plan.DeactivatePlan();
                     return plan;
 
@@ -137,7 +144,7 @@ namespace WAWALauncher.Services.Services
 
                     if (assembly.ResourcesVersion == downloadedAssembly.ResourcesVersion)
                         plan.ChangeUnit(AssetType.Resources, false);
-
+                    Log.Information("Update plan calculated: partial update required");
                     return plan;
                 }
             }
@@ -145,6 +152,7 @@ namespace WAWALauncher.Services.Services
 
         private async Task Download(string url, string directory, string filename, DownloadConfiguration downloadConfig, IProgress<double> progress, CancellationToken ct)
         {
+            Log.Debug($"Downloading {url}");
             using var downloader = DownloadBuilder.New()
                 .WithUrl(url)
                 .WithDirectory(directory)
@@ -165,11 +173,13 @@ namespace WAWALauncher.Services.Services
 
                 if (downloader.Package.Status == DownloadStatus.Failed)
                 {
+                    Log.Error($"Download failed for {url}");
                     throw new InvalidOperationException("Download failed");
                 }
 
                 if (downloader.Package.Status == DownloadStatus.Stopped)
                 {
+                    Log.Debug("Downloading was canceled by user");
                     throw new OperationCanceledException("Download was canceled by user");
                 }
             }

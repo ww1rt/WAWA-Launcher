@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Serilog;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using WAWALauncher.Services.Services.ExtractorService.Strategies;
@@ -15,7 +16,7 @@ namespace WAWALauncher.Services.Services.ExtractorService
         public void SetStrategy(IInstallationStrategy strategy)
         {
             _strategy = strategy;
-        }
+        }   
 
         /// <summary>
         /// Starts the execution of strategy.
@@ -26,6 +27,7 @@ namespace WAWALauncher.Services.Services.ExtractorService
         {
             if (_strategy == null)
             {
+                Log.Error("Cannot execute: strategy is not set");
                 throw new NullReferenceException("Strategy not set.");
             }
             await _strategy.Execute();

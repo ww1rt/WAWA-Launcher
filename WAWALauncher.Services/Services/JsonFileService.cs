@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Serilog;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
@@ -30,6 +31,8 @@ namespace WAWALauncher.Services.Services
             {
                 //file not found
                 //TODO: add logging
+
+                Log.Warning($"JSON file not found: {filepath}");
                 return default;
             }
 
@@ -40,12 +43,14 @@ namespace WAWALauncher.Services.Services
             }
             catch (JsonException ex)
             {
+                Log.Error($"Failed to parse JSON: {ex.StackTrace}");
                 //JSON parsing failed.
                 //TODO: add logging
                 return default;
             }
             catch (IOException ex)
             {
+                Log.Error($"I/O error while reading JSON:{ex.StackTrace}");
                 //I/O failed
                 //TODO: add logging
                 return default;
@@ -73,6 +78,7 @@ namespace WAWALauncher.Services.Services
                 FileOptions.Asynchronous);
 
             await JsonSerializer.SerializeAsync(stream, data, _jsonOptions, ct);
+            Log.Debug("JSON file written");
         }
     }
 }

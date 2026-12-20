@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Serilog;
+using System;
 using System.Collections.Generic;
 using System.IO.Compression;
 using System.Text;
@@ -23,10 +24,13 @@ namespace WAWALauncher.Services.Services.ExtractorService.Strategies
                 if (!Path.Exists(_destinationPath))
                     Directory.CreateDirectory(_destinationPath);
 
+                Log.Debug($"Extracting {_sourcePath} to {_destinationPath}...");
                 await ZipFile.ExtractToDirectoryAsync(_sourcePath, _destinationPath, true);
+                Log.Debug($"Extracting {_sourcePath} to {_destinationPath}");
             }
             catch (Exception ex)
             {
+               Log.Error($"Failed to extract {_sourcePath} to  {_destinationPath}");
                 throw;
             }
         }

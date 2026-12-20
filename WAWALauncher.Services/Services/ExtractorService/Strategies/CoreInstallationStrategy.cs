@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Serilog;
+using System;
 using System.Collections.Generic;
 using System.IO.Compression;
 using System.Text;
@@ -25,9 +26,12 @@ namespace WAWALauncher.Services.Services.ExtractorService.Strategies
 
                 if (_purgeDestinationFolder)
                 {
+                    Log.Debug("Purging destination directory");
                     Directory.Delete(_destinationPath, true);
                 }
+                Log.Debug($"Extracting {_sourcePath}");
                 await ZipFile.ExtractToDirectoryAsync(_sourcePath, _destinationPath, true);
+                Log.Debug($"Extracted {_sourcePath} to {_destinationPath}");
             }
             catch(Exception ex)
             {
