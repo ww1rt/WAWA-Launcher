@@ -1,0 +1,86 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    x:ClassModifier="internal">
+  <Design.PreviewWith>
+    <Border Padding="0">
+      <ListBox>
+        <ListBoxItem IsEnabled="False">Disabled</ListBoxItem>
+        <ListBoxItem IsSelected="True">
+          Test
+        </ListBoxItem>
+        <ListBoxItem>Test</ListBoxItem>
+      </ListBox>
+    </Border>
+  </Design.PreviewWith>
+  <Thickness x:Key="ListBoxItemPadding">12,9,12,12</Thickness>
+  <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="{DynamicResource ListBoxItemPadding}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+          <!-- нетрогать начало-->
+        <ContentPresenter Name="PART_ContentPresenter"
+                          Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}"
+                          CornerRadius="{TemplateBinding CornerRadius}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          Content="{TemplateBinding Content}"
+                          Padding="{TemplateBinding Padding}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+      </ControlTemplate>
+         <!-- нетрогать конец-->
+    </Setter>
+
+    <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ListBoxitemBrush.Background.Disabled}" />
+      <Setter Property="Foreground" Value="{DynamicResource ListBoxitemBrush.Foreground.Disabled}"/>
+    </Style>
+
+       <!--  Selected Disabled state  -->
+      <Style Selector="^:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ComboboxItemBrush.Background.Disabled.Selected}" />
+        <Setter Property="Foreground" Value="{DynamicResource ComboboxItemBrush.Foreground.Disabled.Selected}" />
+      </Style>
+
+    <!--  PointerOver State  -->
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ListBoxitemBrush.Background.PtrOver}" />
+      <Setter Property="Foreground" Value="{DynamicResource ListBoxitemBrush.Foreground.PtrOver}" />
+    </Style>
+
+    <!--  Pressed State  -->
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ListBoxitemBrush.Background.Pressed}" />
+      <Setter Property="Foreground" Value="{DynamicResource ListBoxitemBrush.Foreground.Pressed}" />
+    </Style>
+
+    <!--  Selected State  -->
+    <Style Selector="^:selected">
+
+      <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ListBoxitemBrush.Background.Selected}" />
+        <Setter Property="Foreground" Value="{DynamicResource ListBoxitemBrush.Foreground.Selected}" />
+      </Style>
+
+      <!--  Selected Unfocused State ????????  -->
+      <Style Selector="^:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ListBoxitemBrush.Background.Selected.Unfocused}" />
+        <Setter Property="Foreground" Value="{DynamicResource ListBoxitemBrush.Foreground.Selected.Unfocused}" />
+      </Style>
+
+      <!--  Selected PointerOver State  -->
+      <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ListBoxitemBrush.Background.Selected.PtrOver}" />
+        <Setter Property="Foreground" Value="{DynamicResource ListBoxitemBrush.Foreground.Selected.PtrOver}" />
+      </Style>
+
+      <!--  Selected Pressed State  -->
+      <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ListBoxitemBrush.Background.Selected.Pressed}" />
+        <Setter Property="Foreground" Value="{DynamicResource ListBoxitemBrush.Foreground.Selected.Pressed}" />
+      </Style>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

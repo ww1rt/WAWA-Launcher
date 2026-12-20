@@ -38,7 +38,7 @@ namespace WAWALauncher.ViewModels
 
         public MainWindowViewModel()
         {
-            
+          
         }
 
         public MainWindowViewModel(ILauncherService launcherService, IAssetsManagerService assetsManagerService, LogsViewModel logsPageViewModel)
