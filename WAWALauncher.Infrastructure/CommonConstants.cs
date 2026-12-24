@@ -20,7 +20,7 @@
         public const string CorePackFile = "core.zip";
         public const string ModPackFile = "mods.zip";
 
-        public const string ResourcesFile = "resources.zip";
+        public const string ResourcesFile = "resources";
         public const string ProjectDefinitionFileName = "project.json";
 
         //TODO: extract directory creation

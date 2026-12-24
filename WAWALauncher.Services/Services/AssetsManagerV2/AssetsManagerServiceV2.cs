@@ -4,7 +4,9 @@ using MinecraftLaunch.Components.Parser;
 using Serilog;
 using WAWALauncher.Infrastructure;
 using WAWALauncher.Services.Models;
+using WAWALauncher.Services.Services.AssetsManagerV2.Models.InstallationPlans;
 using WAWALauncher.Services.Services.CommonServices;
+using WAWALauncher.Services.Services.ExtractorService;
 using WAWALauncher.Services.Services.Models;
 
 namespace WAWALauncher.Services.Services;
@@ -13,10 +15,12 @@ public class AssetsManagerServiceV2
 {
     private readonly MinecraftParser _minecraftParser;
     private readonly IJsonFileService _jsonFileService;
+    private readonly IInstallationService _installationService;
 
-    public AssetsManagerServiceV2(IJsonFileService jsonFileService)
+    public AssetsManagerServiceV2(IJsonFileService jsonFileService, IInstallationService installationService)
     {
         _jsonFileService = jsonFileService;
+        _installationService = installationService;
         _minecraftParser = $"{CommonConstants.GetDefaultMinecraftInstallationPath}";
     }
     
@@ -127,9 +131,27 @@ public class AssetsManagerServiceV2
         }
     }
 
-    public async Task InstallBranch(IProgress<AssetManagerStatus> progress, BranchManifest manifest)
+    public async Task<InstallationPlan> EvaluateInstallationPlan(BranchManifest manifest)
     {
-        
+        //In case when we have no installed games at directory, we have to install it from scratch. 
+        var installationExists = await CheckInstallationAsync(manifest.BranchId);
+        InstallationPlan installationPlan;
+        if (!installationExists)
+        {
+            Log.Information($"Installation required: {manifest.BranchId}");
+            installationPlan = new InstallationPlan(manifest, true);
+        }
+        else
+        {
+            installationPlan = new InstallationPlan(manifest);
+        }
+
+        return installationPlan;
+    }
+    
+    public async Task Install( InstallationPlan plan, IProgress<AssetManagerStatus> progress)
+    {
+        _installationService.Install(plan);
     }
     
     private async Task Download(string url, string directory, string filename, DownloadConfiguration downloadConfig, IProgress<double> progress, CancellationToken ct)

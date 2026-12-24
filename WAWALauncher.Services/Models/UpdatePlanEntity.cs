@@ -40,21 +40,21 @@ namespace WAWALauncher.Services.Models
 
             _planUnits.Add(
                 new UpdatePlanUnitEntity(
-                    AssetType.Core, 
+                    AssetType.GameCore, 
                     true,
                     $"{assembly.CoreVersion}-{CommonConstants.CorePackFile}", 
                     assembly.CoreURL));
 
             _planUnits.Add(
                new UpdatePlanUnitEntity(
-                   AssetType.Mods, 
+                   AssetType.ModLoader, 
                    true,
                    $"{assembly.ModpackVersion}-{CommonConstants.ModPackFile}", 
                    assembly.ModpackURL));
 
             _planUnits.Add(
                new UpdatePlanUnitEntity(
-                   AssetType.Resources, 
+                   AssetType.Modpack, 
                    true,
                    $"{assembly.ResourcesVersion}-{CommonConstants.ResourcesFile}", 
                    assembly.ResourcesURL));

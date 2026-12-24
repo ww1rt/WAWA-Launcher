@@ -17,16 +17,21 @@ namespace WAWALauncher.Services.Models
         /// <summary>
         /// Represents the game core.
         /// </summary>
-        Core = 1,
+        GameCore = 1,
 
         /// <summary>
-        /// Represents the mods.
+        /// Represents the modification loader.
         /// </summary>
-        Mods = 2,
+        ModLoader = 2,
 
+        /// <summary>
+        /// Represents the modifications pack.
+        /// </summary>
+        Modpack = 3,
+        
         /// <summary>
         /// Represents the resources and configurations.
         /// </summary>
-        Resources = 3,
+        Resources = 4
     }
 }

@@ -1,4 +1,5 @@
 ﻿using WAWALauncher.Services.Models;
+using WAWALauncher.Services.Services.AssetsManagerV2.Models.InstallationPlans;
 
 namespace WAWALauncher.Services.Services.ExtractorService
 {
@@ -11,6 +12,6 @@ namespace WAWALauncher.Services.Services.ExtractorService
         /// Gets the update plan and executes the installation according with given plan.
         /// </summary>
         /// <param name="updatePlan">Update plan.</param>
-        Task Install(UpdatePlanEntity updatePlan);
+        Task Install(InstallationPlan updatePlan, IProgress<AssetManagerStatus> progress);
     }
 }

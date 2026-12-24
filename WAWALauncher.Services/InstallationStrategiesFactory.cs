@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using WAWALauncher.Infrastructure;
 using WAWALauncher.Services.Models;
+using WAWALauncher.Services.Services.AssetsManagerV2.Models.InstallationPlans;
 using WAWALauncher.Services.Services.ExtractorService.Strategies;
 
 namespace WAWALauncher.Services
@@ -12,54 +13,35 @@ namespace WAWALauncher.Services
         /// <summary>
         /// Gets the update plan and creates the installation strategies based on plan units. 
         /// </summary>
-        /// <param name="updatePlan">Update plan.</param>
+        /// <param name="installationPlan">Update plan.</param>
+        /// <param name="gameBaseDirectory"></param>
         /// <returns>List of installation strategies.</returns>
         /// <exception cref="NotImplementedException">Thrown when factory cannot create strategy.</exception>
         /// <remarks>See the Strategy GoF pattern.</remarks>
-        public List<IInstallationStrategy> CreateStrategy(UpdatePlanEntity updatePlan)
+        public List<IInstallationStrategy> CreateStrategy(InstallationPlan installationPlan, string gameBaseDirectory)
         {
             var strategies = new List<IInstallationStrategy>();
-            foreach (var unit in updatePlan.Units)
+            foreach (var unit in installationPlan.PlanUnits)
             {
                 IInstallationStrategy stg;
                 switch (unit.AssetType)
                 {
-                    case AssetType.Core:
+                    case AssetType.GameCore:
                     {
                         stg = new CoreInstallationStrategy(
-                            CommonConstants.GetDefaultMinecraftInstallationPath, 
-                            Path.Combine(
-                                [
-                                    CommonConstants.LauncherDownloadsPath, 
-                                    updatePlan.AssemblyName, 
-                                    unit.ArchiveFileName
-                                ]),
-                            true);
+                            gameBaseDirectory, 
+                            ((GameCoreInstallationPlanUnit)unit).VersionId, 
+                            new Progress<double>());
                         break;
                     }
-                    case AssetType.Mods:
+                    case AssetType.ModLoader:
                     {
-                        stg = new ModpackInstallationStrategy(
-                            CommonConstants.GetDefaultMinecraftInstallationPath, 
-                            Path.Combine(
-                                [
-                                    CommonConstants.LauncherDownloadsPath,
-                                    updatePlan.AssemblyName,
-                                    unit.ArchiveFileName
-                                ]),
-                            true);
+                        stg = new ModloaderInstallationStrategy()
                         break;
                     }
-                    case AssetType.Resources:
+                    case AssetType.Modpack:
                     {
-                        stg = new ResourcesInstallationStrategy(CommonConstants.GetDefaultMinecraftInstallationPath,
-                            Path.Combine(
-                                [
-                                    CommonConstants.LauncherDownloadsPath,
-                                    updatePlan.AssemblyName,
-                                    unit.ArchiveFileName
-                                ]),
-                            true);
+                        
                         break;
                     }
                     default:

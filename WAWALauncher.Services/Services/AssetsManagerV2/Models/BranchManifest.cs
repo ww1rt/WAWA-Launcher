@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using MinecraftLaunch.Base.Enums;
+using WAWALauncher.Services.Services.AssetsManagerV2.Models.InstallationPlans;
 
 namespace WAWALauncher.Services.Services.Models;
 
@@ -16,7 +17,7 @@ public class BranchManifest
     /// <summary>
     /// Gets or sets the modloader type.
     /// </summary>
-    public ModLoaderType ModLoaderType { get; set; }
+    public ModloaderType ModloaderType { get; set; }
 
     /// <summary>
     /// Gets or sets the modloader version

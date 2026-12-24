@@ -35,12 +35,12 @@ namespace WAWALauncher.Services.Models
         public string ModpackURL { get; set; }
 
         /// <summary>
-        /// Gets or sets the Resources version 
+        /// Gets or sets the Modpack version 
         /// </summary>
         public string ResourcesVersion { get; set; }
 
         /// <summary>
-        /// Gets or sets the Resources URL
+        /// Gets or sets the Modpack URL
         /// </summary>
         public string ResourcesURL { get; set; }
 

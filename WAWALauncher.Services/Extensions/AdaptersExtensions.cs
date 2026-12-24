@@ -20,9 +20,9 @@ namespace WAWALauncher.Services.Extensions
         {
             return unit.AssetType switch
             {
-                AssetType.Core => AssetManagerStage.DownloadingCore,
-                AssetType.Mods => AssetManagerStage.DownloadingMods,
-                AssetType.Resources => AssetManagerStage.DownloadingResources,
+                AssetType.GameCore => AssetManagerStage.DownloadingCore,
+                AssetType.ModLoader => AssetManagerStage.DownloadingMods,
+                AssetType.Modpack => AssetManagerStage.DownloadingResources,
                 _ => throw new NotImplementedException("Unknown asset type"),
             };
         }
